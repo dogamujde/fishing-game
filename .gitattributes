@@ -1,2 +1,2 @@
-# Normalize line endings so Git matches how Godot saves files
+# Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
