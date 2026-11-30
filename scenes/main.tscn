@@ -13,5 +13,5 @@ script = ExtResource("1_sugp2")
 [node name="Player" parent="." unique_id=701080228 instance=ExtResource("1_0wfyh")]
 position = Vector2(328, 0)
 
-[node name="XpBar" type="CanvasLayer" parent="." unique_id=275921961]
+[node name="XpBar" type="CanvasLayer" parent="." unique_id=620178370]
 script = ExtResource("3_xpbar")
