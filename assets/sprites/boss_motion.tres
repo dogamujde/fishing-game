@@ -1,21 +1,6 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://b5gcroq5dsjcd"]
+[gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://c6esm2ytbrl54" path="res://assets/sprites/boss_motion.png" id="1_atlas"]
-
-[sub_resource type="AtlasTexture" id="frame_3"]
-atlas = ExtResource("1_atlas")
-region = Rect2(126, 0, 42, 28)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="frame_4"]
-atlas = ExtResource("1_atlas")
-region = Rect2(168, 0, 42, 28)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="frame_5"]
-atlas = ExtResource("1_atlas")
-region = Rect2(210, 0, 42, 28)
-filter_clip = true
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_motion.png" id="1_atlas"]
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("1_atlas")
@@ -32,36 +17,42 @@ atlas = ExtResource("1_atlas")
 region = Rect2(84, 0, 42, 28)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("1_atlas")
+region = Rect2(126, 0, 42, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("1_atlas")
+region = Rect2(168, 0, 42, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_5"]
+atlas = ExtResource("1_atlas")
+region = Rect2(210, 0, 42, 28)
+filter_clip = true
+
 [resource]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("frame_3")
-}, {
-"duration": 1.0,
-"texture": SubResource("frame_4")
-}, {
-"duration": 1.0,
-"texture": SubResource("frame_5")
-}],
-"loop": 1,
-"name": &"charge",
-"speed": 17.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("frame_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("frame_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("frame_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("frame_2")
-}],
-"loop": 1,
+animations = [
+{
+"frames": [
+{"duration": 1.0, "texture": SubResource("frame_0")},
+{"duration": 1.0, "texture": SubResource("frame_1")},
+{"duration": 1.0, "texture": SubResource("frame_0")},
+{"duration": 1.0, "texture": SubResource("frame_2")}
+],
+"loop": true,
 "name": &"idle",
 "speed": 7.0
-}]
+},
+{
+"frames": [
+{"duration": 1.0, "texture": SubResource("frame_3")},
+{"duration": 1.0, "texture": SubResource("frame_4")},
+{"duration": 1.0, "texture": SubResource("frame_5")}
+],
+"loop": true,
+"name": &"charge",
+"speed": 17.0
+}
+]
