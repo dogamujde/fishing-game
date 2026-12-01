@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_6ikr4")
 fish_name = "Bass"
+is_boss = true
 tint = Color(1, 1, 1, 1)
 bite_time_variance = 0.75
 treasure_chance = 0.3

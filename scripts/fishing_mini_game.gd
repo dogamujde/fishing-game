@@ -25,7 +25,7 @@ const PROGRESS_GAIN := 28.0
 const TREASURE_HOLD_TIME := 1.5  
 const TREASURE_DECAY := 0.75      
 const TREASURE_XP_MULT := 1.5     
-const DURATION := 5.0
+const DURATION := 1.25
 const CHARGE_START_SPEED := 0.55
 const CHARGE_STOP_SPEED := 0.34
 
