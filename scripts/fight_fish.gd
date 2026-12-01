@@ -1,51 +1,176 @@
+
 class_name FightFish
 extends CharacterBody2D
-## The fish you fight in the arena. It swims around, shows a ! before it charges at you, and takes hits.
+## Regular fish combat. Boss behavior remains in boss_fish.gd.
 
-signal defeated  # sent when the fish runs out of health
+signal defeated
 
-enum State { SWIM, WINDUP, CHARGE, REST }
+enum State {
+	SWIM,
+	WINDUP,
+	CHARGE,
+	REST,
+	SPECIAL_WINDUP,
+	SPECIAL,
+	SPECIAL_PAUSE
+}
 
 @export var swim_speed: float = 40.0
 
 var fish: FishType = null
-var target: Player = null  # the arena sets this so the fish knows who to charge at
-var swim_area := Rect2(28, 44, 264, 116)  # where the fish can swim, the arena sets this
+var target: Player = null
+var swim_area := Rect2(28, 44, 264, 116)
+
 var max_hp: int = 3
 var hp: int = 3
+
 var swim_target: Vector2
 var swim_timer: float = 0.0
 var hurt_timer: float = 0.0
 var anim_time: float = 0.0
+var style_time: float = 0.0
+
 var motion := FishMotion.new()
 
 var state: State = State.SWIM
-var state_time: float = 0.0  # how long the fish has been in its current state
+var state_time: float = 0.0
 var attack_timer: float = 0.0
+
 var charge_dir := Vector2.ZERO
+
 var attack_every: float = 3.0
-var windup_time: float = 0.8
-var charge_speed: float = 160.0
+var windup_time: float = 1.0
+var normal_windup_time: float = 1.0
+var charge_speed: float = 150.0
+var charge_duration: float = 0.5
+var rest_duration: float = 0.7
+
+var swim_pick_min: float = 1.5
+var swim_pick_max: float = 3.0
+var swim_speed_scale: float = 1.0
+
+# Special ability cooldown.
+var ability_cooldown: float = 0.0
+
+# Attack warning.
+var warning_text: String = "CHARGE!"
+
+# CARP: Bubble Shield.
+var guard_active: bool = false
+var guard_timer: float = 0.0
+
+# BASS: Independent Double Dash.
+var special_dash_count: int = 0
+var special_dash_hit: bool = false
+
+# PIKE: Independent Shockwave.
+var shockwave_active: bool = false
+var shockwave_radius: float = 0.0
+var shockwave_previous_radius: float = 0.0
+var shockwave_hit: bool = false
+var shockwave_duration: float = 0.65
+
+# Camera shake.
+var camera_shake_tween: Tween
+
+const PIKE_SHOCKWAVE_SPEED := 65.0
+const PIKE_SHOCKWAVE_MAX_RADIUS := 42.0
+
+const SPECIAL_WINDUP_TIME := 0.8
+const BASS_SPECIAL_DASH_SPEED := 205.0
+const BASS_SPECIAL_DASH_DURATION := 0.25
+const BASS_SPECIAL_DASH_PAUSE := 0.2
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 
-func setup(fish_type: FishType, area: Rect2) -> void:  # the arena calls this with the fish you caught
+# ==================================================
+# INITIALIZATION
+# ==================================================
+
+func setup(fish_type: FishType, area: Rect2) -> void:
+
 	fish = fish_type
 	swim_area = area
-	max_hp = 3 + roundi(fish.difficulty * 5)  # harder fish take more hits
+
+	max_hp = 3 + roundi(fish.difficulty * 5.0)
 	hp = max_hp
-	# harder fish attack more often, give less warning, and charge faster
-	attack_every = lerpf(3.2, 1.8, fish.difficulty)
-	windup_time = lerpf(0.9, 0.55, fish.difficulty)
-	charge_speed = lerpf(150.0, 230.0, fish.difficulty)
-	attack_timer = attack_every + 1.0  # a little extra time before the first attack
+
+	attack_every = lerpf(4.2, 3.4, fish.difficulty)
+	windup_time = lerpf(1.2, 0.9, fish.difficulty)
+	charge_speed = lerpf(130.0, 175.0, fish.difficulty)
+
+	charge_duration = 0.48
+	rest_duration = 0.75
+
+	swim_speed_scale = 1.0
+	swim_pick_min = 1.5
+	swim_pick_max = 3.0
+
+	match fish.pattern:
+
+		FishType.MovePattern.SMOOTH:
+			# CARP: Slow and defensive.
+			swim_speed_scale = 0.72
+			attack_every += 0.85
+			windup_time += 0.18
+			charge_speed *= 0.90
+
+			charge_duration = 0.55
+			rest_duration = 1.15
+
+			swim_pick_min = 2.2
+			swim_pick_max = 3.6
+
+			ability_cooldown = 6.0
+
+		FishType.MovePattern.DARTY:
+			# BASS: Faster movement.
+			swim_speed_scale = 1.2
+			attack_every *= 0.95
+			windup_time *= 0.95
+			charge_speed *= 1.08
+
+			charge_duration = 0.38
+			rest_duration = 0.70
+
+			swim_pick_min = 0.8
+			swim_pick_max = 1.4
+
+			ability_cooldown = 5.0
+
+		FishType.MovePattern.SINK_RISE:
+			# PIKE: Aggressive predator.
+			swim_speed_scale = 1.05
+			attack_every += 0.15
+			windup_time += 0.08
+			charge_speed *= 1.08
+
+			charge_duration = 0.52
+			rest_duration = 0.72
+
+			swim_pick_min = 1.2
+			swim_pick_max = 1.9
+
+			ability_cooldown = 7.0
+
+	normal_windup_time = windup_time
+	attack_timer = attack_every + 1.0
+
 	motion.frames = fish.motion_frames
+
 	var idle_texture := motion.sample(0.0, false)
+
 	if idle_texture or fish.sprite_texture:
 		sprite.texture = idle_texture if idle_texture else fish.sprite_texture
 		sprite.scale = Vector2.ONE * 1.25
-	sprite.modulate = Color.WHITE if idle_texture or fish.sprite_texture else fish.tint
+
+	sprite.modulate = (
+		Color.WHITE
+		if idle_texture or fish.sprite_texture
+		else fish.tint
+	)
+
 	queue_redraw()
 
 
@@ -53,93 +178,764 @@ func _ready() -> void:
 	swim_target = position
 
 
+# ==================================================
+# MAIN UPDATE
+# ==================================================
+
 func _physics_process(delta: float) -> void:
+
 	anim_time += delta
-	sprite.position.y = round(sin(anim_time * 8.0))  # small wiggle so it looks alive
+	style_time += delta
+
+	sprite.position.y = round(sin(anim_time * 8.0))
+
 	if hp <= 0:
 		return
-	var motion_texture := motion.sample(delta, state == State.CHARGE)
+
+	ability_cooldown = maxf(ability_cooldown - delta, 0.0)
+
+	if guard_active:
+		guard_timer -= delta
+
+		if guard_timer <= 0.0:
+			guard_active = false
+			queue_redraw()
+
+	if shockwave_active:
+		_update_shockwave(delta)
+
+	var motion_texture := motion.sample(
+		delta,
+		state == State.CHARGE or state == State.SPECIAL
+	)
+
 	if motion_texture and sprite.texture != motion_texture:
 		sprite.texture = motion_texture
-	if hurt_timer > 0.0:  # stop for a moment after getting hit
+
+	if hurt_timer > 0.0:
 		hurt_timer -= delta
 		return
+
 	state_time += delta
+
 	match state:
+
 		State.SWIM:
 			_swim(delta)
+
 		State.WINDUP:
 			_windup()
+
 		State.CHARGE:
 			_charge()
+
 		State.REST:
-			if state_time >= 0.6:  # short pause after a charge, a good time to hit back
+			velocity = Vector2.ZERO
+
+			if state_time >= rest_duration:
 				_set_state(State.SWIM)
 
+		State.SPECIAL_WINDUP:
+			_special_windup()
+
+		State.SPECIAL:
+			_special()
+
+		State.SPECIAL_PAUSE:
+			velocity = Vector2.ZERO
+
+			if state_time >= BASS_SPECIAL_DASH_PAUSE:
+				_start_bass_special_dash()
+
+	queue_redraw()
+
+
+# ==================================================
+# SWIMMING
+# ==================================================
 
 func _swim(delta: float) -> void:
+
 	swim_timer -= delta
-	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:  # pick a new place to swim to
-		swim_target.x = randf_range(swim_area.position.x, swim_area.end.x)
-		swim_target.y = randf_range(swim_area.position.y, swim_area.end.y)
-		swim_timer = randf_range(1.5, 3.0)
+
+	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:
+
+		swim_target.x = randf_range(
+			swim_area.position.x,
+			swim_area.end.x
+		)
+
+		if fish.pattern == FishType.MovePattern.SINK_RISE:
+
+			var vertical_phase := sin(style_time * 1.35)
+
+			swim_target.y = lerpf(
+				swim_area.position.y + 8.0,
+				swim_area.end.y - 8.0,
+				(vertical_phase + 1.0) * 0.5
+			)
+
+		else:
+
+			swim_target.y = randf_range(
+				swim_area.position.y,
+				swim_area.end.y
+			)
+
+		swim_timer = randf_range(
+			swim_pick_min,
+			swim_pick_max
+		)
+
 	var dir := position.direction_to(swim_target)
-	sprite.flip_h = dir.x > 0  # the picture faces left, so flip it when swimming right
-	velocity = dir * swim_speed
+
+	if fish.pattern == FishType.MovePattern.DARTY:
+
+		dir = (
+			dir + Vector2(
+				0.0,
+				sin(style_time * 10.0) * 0.32
+			)
+		).normalized()
+
+	sprite.flip_h = dir.x > 0
+
+	velocity = dir * swim_speed * swim_speed_scale
 	move_and_slide()
+
 	attack_timer -= delta
-	if attack_timer <= 0.0 and target:
+
+	if not target:
+		return
+
+	# Special abilities have their own timer.
+	# They can only start during swimming, with enough space
+	# between the special and the next regular Charge attack.
+	if (
+		ability_cooldown <= 0.0
+		and attack_timer > 1.25
+	):
+		_start_special_ability()
+		return
+
+	# Regular Charge attack.
+	if attack_timer <= 0.0:
+		warning_text = "CHARGE!"
 		_set_state(State.WINDUP)
 
 
+# ==================================================
+# SPECIAL ABILITY SELECTION
+# ==================================================
+
+func _start_special_ability() -> void:
+
+	match fish.pattern:
+
+		FishType.MovePattern.SMOOTH:
+			warning_text = "BUBBLE SHIELD!"
+			ability_cooldown = 13.0
+
+		FishType.MovePattern.DARTY:
+			warning_text = "DOUBLE DASH!"
+			ability_cooldown = 12.0
+			special_dash_count = 0
+			special_dash_hit = false
+
+		FishType.MovePattern.SINK_RISE:
+			warning_text = "SHOCKWAVE!"
+			ability_cooldown = 11.0
+
+	_set_state(State.SPECIAL_WINDUP)
+
+
+# ==================================================
+# REGULAR ATTACK WINDUP
+# ==================================================
+
 func _windup() -> void:
-	sprite.flip_h = target.global_position.x > global_position.x  # face the player
-	sprite.position.x = round(sin(state_time * 60.0))  # shake so you can tell it's about to charge
+
+	if not target:
+		return
+
+	sprite.flip_h = target.global_position.x > global_position.x
+
+	match fish.pattern:
+
+		FishType.MovePattern.SMOOTH:
+
+			velocity = Vector2.ZERO
+			move_and_slide()
+
+			sprite.position.x = round(
+				sin(state_time * 24.0)
+			)
+
+		FishType.MovePattern.DARTY:
+
+			velocity = Vector2.ZERO
+			move_and_slide()
+
+			sprite.position.x = round(
+				sin(state_time * 65.0) * 2.0
+			)
+
+		FishType.MovePattern.SINK_RISE:
+
+			var lined_up_y := lerpf(
+				global_position.y,
+				target.global_position.y,
+				minf(state_time * 1.8, 0.7)
+			)
+
+			global_position.y = clampf(
+				lined_up_y,
+				swim_area.position.y,
+				swim_area.end.y
+			)
+
+			sprite.position.x = round(
+				sin(state_time * 42.0) * 1.5
+			)
+
 	if state_time >= windup_time:
-		charge_dir = global_position.direction_to(target.global_position)  # aim where the player is now
+
+		charge_dir = global_position.direction_to(
+			target.global_position
+		)
+
 		_set_state(State.CHARGE)
 
 
+# ==================================================
+# REGULAR CHARGE ATTACK
+# ==================================================
+
 func _charge() -> void:
+
 	velocity = charge_dir * charge_speed
 	move_and_slide()
-	for i in get_slide_collision_count():
-		var hit := get_slide_collision(i).get_collider()
-		if hit is Player:
-			hit.take_damage()  # this does nothing if the player is dashing
-		_set_state(State.REST)  # the charge ends when it runs into the player or a wall
-		return
-	if state_time >= 0.6:
-		_set_state(State.REST)
 
+	for i in get_slide_collision_count():
+
+		var hit := get_slide_collision(i).get_collider()
+
+		if hit is Player:
+			hit.take_damage()
+
+			_finish_charge()
+			return
+
+	if state_time >= charge_duration:
+		_finish_charge()
+
+
+func _finish_charge() -> void:
+
+	# Regular Charge attacks no longer trigger special abilities.
+	_set_state(State.REST)
+
+
+# ==================================================
+# INDEPENDENT SPECIAL ABILITY WINDUP
+# ==================================================
+
+func _special_windup() -> void:
+
+	if not target:
+		return
+
+	sprite.flip_h = target.global_position.x > global_position.x
+
+	velocity = Vector2.ZERO
+	move_and_slide()
+
+	# Each special has its own warning period.
+	sprite.position.x = round(
+		sin(state_time * 30.0) * 1.5
+	)
+
+	if state_time < SPECIAL_WINDUP_TIME:
+		return
+
+	match fish.pattern:
+
+		FishType.MovePattern.SMOOTH:
+			# CARP: Activate Bubble Shield.
+			guard_active = true
+			guard_timer = 0.9
+			_set_state(State.SPECIAL)
+
+		FishType.MovePattern.DARTY:
+			# BASS: Begin the independent Double Dash.
+			special_dash_count = 0
+			_start_bass_special_dash()
+
+		FishType.MovePattern.SINK_RISE:
+			# PIKE: Release the independent Shockwave.
+			_start_shockwave()
+			_set_state(State.REST)
+
+
+# ==================================================
+# SPECIAL ABILITIES
+# ==================================================
+
+func _special() -> void:
+
+	match fish.pattern:
+
+		FishType.MovePattern.SMOOTH:
+			# CARP: Keep the shield active until its timer expires.
+			velocity = Vector2.ZERO
+
+			if not guard_active:
+				_set_state(State.REST)
+
+		FishType.MovePattern.DARTY:
+			# BASS: Perform one special dash at a time.
+			_bass_special_dash()
+
+		FishType.MovePattern.SINK_RISE:
+			velocity = Vector2.ZERO
+
+
+# ==================================================
+# BASS: INDEPENDENT DOUBLE DASH
+# ==================================================
+
+func _start_bass_special_dash() -> void:
+
+	if not target:
+		_set_state(State.REST)
+		return
+
+	charge_dir = global_position.direction_to(
+		target.global_position
+	)
+
+	special_dash_hit = false
+	_set_state(State.SPECIAL)
+
+
+func _bass_special_dash() -> void:
+
+	velocity = charge_dir * BASS_SPECIAL_DASH_SPEED
+	move_and_slide()
+
+	if not special_dash_hit:
+
+		for i in get_slide_collision_count():
+
+			var hit := get_slide_collision(i).get_collider()
+
+			if hit is Player:
+				hit.take_damage()
+				special_dash_hit = true
+				break
+
+	if state_time >= BASS_SPECIAL_DASH_DURATION:
+
+		special_dash_count += 1
+
+		if special_dash_count < 2:
+			_set_state(State.SPECIAL_PAUSE)
+		else:
+			special_dash_count = 0
+			_set_state(State.REST)
+
+
+# ==================================================
+# PIKE: INDEPENDENT SHOCKWAVE
+# ==================================================
+
+func _start_shockwave() -> void:
+
+	shockwave_active = true
+	shockwave_radius = 5.0
+	shockwave_previous_radius = 0.0
+	shockwave_hit = false
+	shockwave_duration = 0.65
+
+	_shake_camera(1.0)
+
+	queue_redraw()
+
+
+func _update_shockwave(delta: float) -> void:
+
+	shockwave_previous_radius = shockwave_radius
+	shockwave_radius += PIKE_SHOCKWAVE_SPEED * delta
+	shockwave_duration -= delta
+
+	if target and not shockwave_hit:
+
+		var distance := global_position.distance_to(
+			target.global_position
+		)
+
+		var crossed_ring := (
+			distance >= shockwave_previous_radius - 5.0
+			and distance <= shockwave_radius + 5.0
+		)
+
+		if crossed_ring:
+
+			target.take_damage()
+			shockwave_hit = true
+
+	if (
+		shockwave_radius >= PIKE_SHOCKWAVE_MAX_RADIUS
+		or shockwave_duration <= 0.0
+	):
+
+		shockwave_active = false
+		shockwave_radius = 0.0
+
+	queue_redraw()
+
+
+# ==================================================
+# CAMERA SHAKE
+# ==================================================
+
+func _shake_camera(strength: float = 1.0) -> void:
+
+	var camera := get_viewport().get_camera_2d()
+
+	if camera == null:
+		return
+
+	if camera_shake_tween and camera_shake_tween.is_running():
+		camera_shake_tween.kill()
+
+	var original_offset := camera.offset
+
+	camera_shake_tween = create_tween()
+	camera_shake_tween.set_trans(Tween.TRANS_SINE)
+	camera_shake_tween.set_ease(Tween.EASE_OUT)
+
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		original_offset + Vector2(strength, -strength * 0.7),
+		0.045
+	)
+
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		original_offset + Vector2(-strength, strength * 0.7),
+		0.045
+	)
+
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		original_offset,
+		0.08
+	)
+
+
+# ==================================================
+# STATE MANAGEMENT
+# ==================================================
 
 func _set_state(new_state: State) -> void:
+
 	state = new_state
 	state_time = 0.0
+
 	sprite.position.x = 0
+
 	if new_state == State.SWIM:
-		attack_timer = attack_every * randf_range(0.8, 1.2)
-	queue_redraw()  # shows or hides the ! above the fish
+
+		attack_timer = attack_every * randf_range(
+			0.9,
+			1.1
+		)
+
+		warning_text = ""
+
+	queue_redraw()
 
 
-func take_hit(damage: int) -> void:  # the player's attack calls this
+# ==================================================
+# PLAYER DAMAGE
+# ==================================================
+
+func take_hit(damage: int) -> void:
+
 	if hp <= 0:
 		return
+
+	# CARP: Bubble Shield blocks incoming attacks.
+	if guard_active:
+
+		print("Carp blocked the attack!")
+		return
+
 	hp -= damage
 	hurt_timer = 0.25
+
 	queue_redraw()
-	sprite.modulate = Color(1, 0.4, 0.4)  # flash red so you can see the hit landed
+
+	sprite.modulate = Color(1.0, 0.4, 0.4)
+
 	await get_tree().create_timer(0.1).timeout
-	sprite.modulate = Color.WHITE if fish.motion_frames or fish.sprite_texture else fish.tint
+
+	if not is_instance_valid(self):
+		return
+
+	sprite.modulate = (
+		Color.WHITE
+		if fish.motion_frames or fish.sprite_texture
+		else fish.tint
+	)
+
 	if hp <= 0:
+
 		defeated.emit()
-		create_tween().tween_property(self, "modulate:a", 0.0, 0.5)  # fade out
+
+		create_tween().tween_property(
+			self,
+			"modulate:a",
+			0.0,
+			0.5
+		)
 
 
-func _draw() -> void:  # health bar above the fish, plus a ! while it gets ready to charge
-	draw_rect(Rect2(-13, -15, 26, 4), Color(0.15, 0.15, 0.25))
-	draw_rect(Rect2(-12, -14, 24.0 * hp / max_hp, 2), Color(0.9, 0.3, 0.3))
-	if state == State.WINDUP:
-		draw_rect(Rect2(-2, -29, 5, 11), Color(0.15, 0.15, 0.25))  # dark outline so it shows on any ground
-		draw_rect(Rect2(-1, -28, 3, 5), Color(1, 0.85, 0.2))
-		draw_rect(Rect2(-1, -21, 3, 2), Color(1, 0.85, 0.2))
+# ==================================================
+# VISUAL EFFECTS
+# ==================================================
+
+func _draw() -> void:
+
+	# FISH HEALTH BAR.
+	draw_rect(
+		Rect2(-13, -15, 26, 4),
+		Color(0.15, 0.15, 0.25)
+	)
+
+	draw_rect(
+		Rect2(-12, -14, 24.0 * float(hp) / float(max_hp), 2),
+		Color(0.9, 0.3, 0.3)
+	)
+
+	# ------------------------------------------
+	# ATTACK WARNING TEXT
+	# ------------------------------------------
+
+	if state == State.WINDUP or state == State.SPECIAL_WINDUP:
+
+		var pulse := 1.0 + sin(anim_time * 18.0) * 0.15
+
+		draw_circle(
+			Vector2(0, -29),
+			8.0 * pulse,
+			Color(1.0, 0.25, 0.15, 0.35)
+		)
+
+		draw_circle(
+			Vector2(0, -29),
+			4.0 * pulse,
+			Color(1.0, 0.75, 0.2)
+		)
+
+		var display_text := warning_text
+
+		if display_text.is_empty():
+			display_text = "CHARGE!"
+
+		var font := ThemeDB.fallback_font
+		var warning_pos := Vector2(-50, -40)
+
+		# One consistent, clean outline instead of offset shadows.
+		draw_string_outline(
+			font,
+			warning_pos,
+			display_text,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			100,
+			10,
+			2,
+			Color(0.05, 0.05, 0.12, 1.0)
+		)
+
+		draw_string(
+			font,
+			warning_pos,
+			display_text,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			100,
+			10,
+			Color(1.0, 0.85, 0.25)
+		)
+
+	# ------------------------------------------
+	# CARP: TRANSLUCENT BUBBLE SHIELD
+	# ------------------------------------------
+
+	if guard_active:
+
+		var bubble_pulse := sin(anim_time * 5.0) * 1.2
+		var bubble_radius := 23.0 + bubble_pulse
+
+		draw_circle(
+			Vector2.ZERO,
+			bubble_radius + 3.0,
+			Color(0.25, 0.75, 1.0, 0.08)
+		)
+
+		draw_circle(
+			Vector2.ZERO,
+			bubble_radius,
+			Color(0.25, 0.75, 1.0, 0.13)
+		)
+
+		draw_arc(
+			Vector2.ZERO,
+			bubble_radius,
+			0.0,
+			TAU,
+			64,
+			Color(0.35, 0.85, 1.0, 0.85),
+			2.0
+		)
+
+		draw_arc(
+			Vector2(-2, -2),
+			bubble_radius - 3.0,
+			-2.7,
+			-0.7,
+			32,
+			Color(0.9, 1.0, 1.0, 0.75),
+			1.5
+		)
+
+		draw_circle(
+			Vector2(-12, -12),
+			2.0,
+			Color(1.0, 1.0, 1.0, 0.85)
+		)
+
+		draw_circle(
+			Vector2(12, 8),
+			1.3,
+			Color(0.75, 0.95, 1.0, 0.8)
+		)
+
+	# ------------------------------------------
+	# BASS: YELLOW ELECTRIC DOUBLE DASH
+	# ------------------------------------------
+
+	if fish.pattern == FishType.MovePattern.DARTY:
+
+		if state == State.SPECIAL_WINDUP or state == State.SPECIAL or state == State.SPECIAL_PAUSE:
+
+			var electric_pulse := (
+				0.8 + sin(anim_time * 18.0) * 0.2
+			)
+
+			draw_circle(
+				Vector2.ZERO,
+				21.0,
+				Color(1.0, 0.85, 0.2, 0.08)
+			)
+
+			draw_arc(
+				Vector2.ZERO,
+				19.0,
+				0.0,
+				TAU,
+				40,
+				Color(1.0, 0.8, 0.15, 0.65),
+				1.8
+			)
+
+			for i in range(4):
+
+				var angle := (
+					float(i) * TAU / 4.0
+					+ anim_time * 1.4
+				)
+
+				var direction := Vector2(
+					cos(angle),
+					sin(angle)
+				)
+
+				var start := direction * 12.0
+				var middle := direction * 19.0
+
+				middle += Vector2(
+					sin(anim_time * 17.0 + float(i)) * 3.0,
+					cos(anim_time * 14.0 + float(i)) * 3.0
+				)
+
+				var finish := direction * 26.0
+
+				draw_line(
+					start,
+					middle,
+					Color(1.0, 0.65, 0.05, 0.65 * electric_pulse),
+					3.5
+				)
+
+				draw_line(
+					middle,
+					finish,
+					Color(1.0, 0.95, 0.35, 0.95),
+					2.0
+				)
+
+				draw_line(
+					start,
+					middle,
+					Color(1.0, 1.0, 0.8, 0.95),
+					1.0
+				)
+
+			for i in range(4):
+
+				var spark_angle := (
+					float(i) * TAU / 4.0
+					- anim_time * 2.0
+				)
+
+				var spark_position := Vector2(
+					cos(spark_angle) * 26.0,
+					sin(spark_angle) * 26.0
+				)
+
+				draw_circle(
+					spark_position,
+					1.5,
+					Color(1.0, 1.0, 0.65, 0.9)
+				)
+
+	# ------------------------------------------
+	# PIKE: ONE EXPANDING SHOCKWAVE RING
+	# ------------------------------------------
+
+	if shockwave_active:
+
+		draw_arc(
+			Vector2.ZERO,
+			shockwave_radius,
+			0.0,
+			TAU,
+			64,
+			Color(0.3, 0.8, 1.0, 0.18),
+			5.0
+		)
+
+		draw_arc(
+			Vector2.ZERO,
+			shockwave_radius,
+			0.0,
+			TAU,
+			64,
+			Color(0.55, 0.9, 1.0, 0.85),
+			2.0
+		)
