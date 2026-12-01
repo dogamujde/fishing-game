@@ -5,7 +5,7 @@ extends FightFish
 
 var enraged := false
 var attack_kind := "charge"
-var warning_text := ""
+var warning_text_boss := ""
 
 var bubbles: Array[Dictionary] = []
 var visual_particles: Array[Dictionary] = []
@@ -15,7 +15,7 @@ var splash_radius := 0.0
 var splash_hit := false
 
 var charge_trail_timer := 0.0
-var camera_shake_tween: Tween
+var camera_shake_tween_boss: Tween
 
 const BUBBLE_SPEED := 105.0
 const BUBBLE_RADIUS := 6.0
@@ -38,6 +38,7 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 	attack_every = 2.5
 	windup_time = 0.8
 	charge_speed = 210.0
+	attack_timer = attack_every + 1.0
 
 	sprite.scale *= 2.0
 	sprite.z_index = 1
@@ -48,6 +49,10 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 
 	queue_redraw()
 
+
+# --------------------------------------------------
+# MAIN UPDATE
+# --------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	anim_time += delta
@@ -74,17 +79,16 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 
 	match state:
-		State.SWIM:
-			if attack_timer <= delta and target:
-				_choose_attack()
 
+		State.SWIM:
 			_swim(delta)
 
 		State.WINDUP:
 			if attack_kind == "charge":
 				_windup()
 			else:
-				sprite.flip_h = target.global_position.x > global_position.x
+				if target:
+					sprite.flip_h = target.global_position.x > global_position.x
 
 				# Boss vibrates while preparing an attack.
 				sprite.position.x = round(sin(state_time * 65.0) * 2.0)
@@ -99,10 +103,76 @@ func _physics_process(delta: float) -> void:
 			_charge()
 
 		State.REST:
+			velocity = Vector2.ZERO
+
 			if state_time >= 0.6:
 				_set_state(State.SWIM)
 
 	queue_redraw()
+
+
+# --------------------------------------------------
+# BOSS SWIMMING
+# --------------------------------------------------
+
+func _swim(delta: float) -> void:
+
+	# This movement is intentionally handled here instead of
+	# using the regular fish special-ability selection.
+	swim_timer -= delta
+
+	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:
+
+		swim_target.x = randf_range(
+			swim_area.position.x,
+			swim_area.end.x
+		)
+
+		if fish.pattern == FishType.MovePattern.SINK_RISE:
+
+			var vertical_phase := sin(style_time * 1.35)
+
+			swim_target.y = lerpf(
+				swim_area.position.y + 8.0,
+				swim_area.end.y - 8.0,
+				(vertical_phase + 1.0) * 0.5
+			)
+
+		else:
+
+			swim_target.y = randf_range(
+				swim_area.position.y,
+				swim_area.end.y
+			)
+
+		swim_timer = randf_range(
+			swim_pick_min,
+			swim_pick_max
+		)
+
+	var dir := position.direction_to(swim_target)
+
+	if fish.pattern == FishType.MovePattern.DARTY:
+
+		dir = (
+			dir + Vector2(
+				0.0,
+				sin(style_time * 10.0) * 0.32
+			)
+		).normalized()
+
+	sprite.flip_h = dir.x > 0
+
+	velocity = dir * swim_speed * swim_speed_scale
+	move_and_slide()
+
+	# The boss uses its own attack timer and attack selection.
+	attack_timer -= delta
+
+	if attack_timer <= 0.0 and target:
+
+		_choose_attack()
+		_set_state(State.WINDUP)
 
 
 # --------------------------------------------------
@@ -123,11 +193,11 @@ func _choose_attack() -> void:
 			attack_kind = "bubbles"
 
 	if attack_kind == "charge":
-		warning_text = "CHARGE!"
+		warning_text_boss = "CHARGE!"
 	elif attack_kind == "bubbles":
-		warning_text = "BUBBLE BARRAGE!"
+		warning_text_boss = "BUBBLE BARRAGE!"
 	else:
-		warning_text = "MEGA SPLASH!"
+		warning_text_boss = "MEGA SPLASH!"
 
 
 # --------------------------------------------------
@@ -347,42 +417,42 @@ func _shake_camera(strength: float = 11.0) -> void:
 	if camera == null:
 		return
 
-	if camera_shake_tween and camera_shake_tween.is_running():
-		camera_shake_tween.kill()
+	if camera_shake_tween_boss and camera_shake_tween_boss.is_running():
+		camera_shake_tween_boss.kill()
 
 	var original_offset := camera.offset
 
-	camera_shake_tween = create_tween()
-	camera_shake_tween.set_trans(Tween.TRANS_SINE)
-	camera_shake_tween.set_ease(Tween.EASE_OUT)
+	camera_shake_tween_boss = create_tween()
+	camera_shake_tween_boss.set_trans(Tween.TRANS_SINE)
+	camera_shake_tween_boss.set_ease(Tween.EASE_OUT)
 
 	# Strong shake that gradually becomes weaker.
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset + Vector2(strength, -strength * 0.7), 0.045
 	)
 
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset + Vector2(-strength, strength * 0.7), 0.045
 	)
 
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset + Vector2(strength * 0.7, strength * 0.4), 0.05
 	)
 
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset + Vector2(-strength * 0.6, -strength * 0.4), 0.05
 	)
 
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset + Vector2(strength * 0.35, strength * 0.25), 0.06
 	)
 
-	camera_shake_tween.tween_property(
+	camera_shake_tween_boss.tween_property(
 		camera, "offset",
 		original_offset, 0.12
 	)
@@ -521,7 +591,10 @@ func _draw() -> void:
 		Color(1.0, 0.2, 0.25) if enraged else Color(0.3, 0.85, 1.0)
 	)
 
-	# Attack warning glow.
+	# ------------------------------------------
+	# BOSS ATTACK WARNING
+	# ------------------------------------------
+
 	if state == State.WINDUP:
 		var pulse := 1.0 + sin(anim_time * 18.0) * 0.15
 
@@ -537,31 +610,36 @@ func _draw() -> void:
 			Color(1.0, 0.75, 0.2)
 		)
 
-		# Warning text with dark outline.
+		# Same font size, outline thickness, and colors
+		# as the regular fish warning, drawn independently.
 		var font := ThemeDB.fallback_font
-		var warning_pos := Vector2(-45, -59)
+		var warning_pos := Vector2(-50, -59)
 
-		draw_string(
+		draw_string_outline(
 			font,
-			warning_pos + Vector2(-1, 1),
-			warning_text,
+			warning_pos,
+			warning_text_boss,
 			HORIZONTAL_ALIGNMENT_CENTER,
-			90,
-			9,
-			Color(0.05, 0.05, 0.15)
+			100,
+			10,
+			2,
+			Color(0.05, 0.05, 0.12, 1.0)
 		)
 
 		draw_string(
 			font,
 			warning_pos,
-			warning_text,
+			warning_text_boss,
 			HORIZONTAL_ALIGNMENT_CENTER,
-			90,
-			9,
+			100,
+			10,
 			Color(1.0, 0.85, 0.25)
 		)
 
-	# Three expanding splash rings.
+	# ------------------------------------------
+	# THREE EXPANDING SPLASH RINGS
+	# ------------------------------------------
+
 	if splash_active:
 		for i in range(3):
 			var ring_radius := maxf(splash_radius - float(i) * 17.0, 2.0)
@@ -577,7 +655,10 @@ func _draw() -> void:
 				4.0 - float(i)
 			)
 
-	# Bubble projectiles.
+	# ------------------------------------------
+	# BUBBLE PROJECTILES
+	# ------------------------------------------
+
 	for bubble in bubbles:
 		var local_pos: Vector2 = bubble["position"] - global_position
 		var size: float = bubble["size"]
@@ -613,7 +694,10 @@ func _draw() -> void:
 			1.5
 		)
 
-	# Water particles and splash debris.
+	# ------------------------------------------
+	# WATER PARTICLES AND SPLASH DEBRIS
+	# ------------------------------------------
+
 	for particle in visual_particles:
 		var local_pos: Vector2 = particle["position"] - global_position
 		var life: float = particle["life"]
@@ -631,7 +715,10 @@ func _draw() -> void:
 			particle_color
 		)
 
-	# Small glow around the boss during the charge.
+	# ------------------------------------------
+	# CHARGE GLOW
+	# ------------------------------------------
+
 	if state == State.CHARGE:
 		draw_circle(
 			Vector2.ZERO,
