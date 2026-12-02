@@ -71,14 +71,22 @@ func _key_name(action: String) -> String:  # the first key set for an action, li
 	return "None"
 
 
+func open() -> void:
+	show()
+	get_tree().paused = true
+
+
+func close() -> void:
+	hide()
+	get_tree().paused = false
+
+
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):  # only Esc matters here
 		return
 	if visible:
-		hide()
-		get_tree().paused = false
+		close()
 		get_viewport().set_input_as_handled()
 	elif not get_tree().paused:  # don't open on top of the text box
-		show()
-		get_tree().paused = true
+		open()
 		get_viewport().set_input_as_handled()
