@@ -10,6 +10,8 @@ const ACTIONS := {  # action name from the Input Map, then the name players see
 	"dodge": "Dodge",
 }
 
+var reduce_motion := false  # other scripts check this before they shake the screen
+
 @onready var panel: PanelContainer = $PanelContainer
 @onready var rows: VBoxContainer = $PanelContainer/VBoxContainer
 
@@ -35,6 +37,12 @@ func _ready() -> void:
 		var row := _make_row(ACTIONS[action])
 		row.add_child(_make_key_button(action))
 		rows.add_child(row)
+	var motion_row := _make_row("Reduce motion")
+	var motion_button := _make_button("Off")
+	motion_button.toggle_mode = true  # stays pressed in after you click it, until you click it again
+	motion_button.toggled.connect(_on_reduce_motion_toggled.bind(motion_button))
+	motion_row.add_child(motion_button)
+	rows.add_child(motion_row)
 	var close_button := _make_button("Close (Esc)")
 	close_button.pressed.connect(close)
 	rows.add_child(close_button)
@@ -91,6 +99,11 @@ func _key_name(action: String) -> String:  # the first key set for an action, li
 		if event is InputEventKey:
 			return event.as_text_physical_keycode()
 	return "None"
+
+
+func _on_reduce_motion_toggled(is_on: bool, button: Button) -> void:
+	reduce_motion = is_on
+	button.text = "On" if is_on else "Off"
 
 
 func open() -> void:

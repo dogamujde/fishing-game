@@ -250,6 +250,8 @@ func flash_node(node: CanvasItem, duration: float):
 	t.tween_property(node, "modulate", Color(1,1,1,1), duration * 0.5)
 
 func _shake(intensity: float, duration: float):
+	if AccessibilityMenu.reduce_motion:  # the player turned off screen shake in the Esc menu
+		return
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for i in range(8):
 		var off := Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity))
