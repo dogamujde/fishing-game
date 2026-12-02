@@ -600,7 +600,9 @@ func _update_shockwave(delta: float) -> void:
 # ==================================================
 
 func _shake_camera(strength: float = 1.0) -> void:
-
+	if AccessibilityMenu.reduce_motion:  # the player turned off screen shake in the Esc menu
+		return
+		
 	var camera := get_viewport().get_camera_2d()
 
 	if camera == null:
