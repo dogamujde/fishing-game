@@ -1,0 +1,108 @@
+name: Build and publish to itch.io
+
+# Every pull request gets its scripts checked and a test web build.
+# Every push to main also uploads the web build to itch.io.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: itch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  ITCH_TARGET: dhruv123321/the-codfather  # your itch.io username and game page name
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Install Godot and the web export templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          cd ~/godot
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+          curl -sSL -o templates.tpz https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q -j templates.tpz 'templates/web_*' 'templates/version.txt' -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          rm godot.zip templates.tpz
+
+      - name: Import the project
+        run: ~/godot/godot --headless --import
+
+      - name: Check every script for errors
+        run: |
+          cat > /tmp/check_scripts.gd <<'EOF'
+          extends SceneTree
+          # Loads every script in the project and fails if any of them has an error.
+
+          func _initialize() -> void:
+              var broken := 0
+              for path in _find_scripts("res://"):
+                  var script: Script = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+                  if script == null or not script.can_instantiate():
+                      printerr("Broken script: ", path)
+                      broken += 1
+              print("Checked scripts, broken: ", broken)
+              quit(1 if broken > 0 else 0)
+
+          func _find_scripts(folder: String) -> Array:
+              var found := []
+              for file in DirAccess.get_files_at(folder):
+                  if file.ends_with(".gd"):
+                      found.append(folder.path_join(file))
+              for sub in DirAccess.get_directories_at(folder):
+                  if not sub.begins_with("."):
+                      found.append_array(_find_scripts(folder.path_join(sub)))
+              return found
+          EOF
+          ~/godot/godot --headless --path . --script /tmp/check_scripts.gd
+
+      - name: Export the web build
+        run: |
+          cat > export_presets.cfg <<'EOF'
+          [preset.0]
+
+          name="Web"
+          platform="Web"
+          runnable=true
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/web/index.html"
+
+          [preset.0.options]
+
+          variant/thread_support=false
+          html/canvas_resize_policy=2
+          html/focus_canvas_on_start=true
+          EOF
+          mkdir -p build/web
+          ~/godot/godot --headless --export-release "Web" build/web/index.html
+          test -f build/web/index.wasm
+
+      - name: Upload to itch.io
+        if: github.event_name != 'pull_request'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip
+          chmod +x butler
+          ./butler push build/web "$ITCH_TARGET:html5" --userversion "$(git rev-parse --short HEAD)"
