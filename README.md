@@ -50,7 +50,7 @@ The game needed its systems connected early, so I also built work that falls und
 ### Joint contributions
 The fight was a group effort. Doga built the arena, the dash and the attack hitbox, I built the fight flow and the first fish attacks, Bryan added the hearts, Jason added the animations and result cards, and David built the special moves and the boss attacks. The fishing loop combines Joseph's minigame, Jason's spot markers and my hook-up and XP rewards.
 
-### Competency Claim: Versioning and Team Development Mastered
+### Competency Claim(1): Versioning and Team Development Mastered
 
 **Name:** Dhruv Sharma  
 **GitHub Username:** dvsharma123  
@@ -66,4 +66,33 @@ I am claiming Mastered in Versioning and Team Development for running our team's
 Godot saves scenes and resources as text, so Git can merge them without any warning even when a merge quietly overwrites someone's work, and one broken script stops the whole game. Every feature went on its own branch named after its owner and reached main only through a pull request that was tested in Godot first. When a branch fell behind, I merged main into it and tested there, so conflicts were solved before they reached main.
 
 To catch what a quick test misses, I added a GitHub Actions workflow ([itch.yml](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml)). This workflow imports the project every time, [loads every script](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L49-L75) and fails if any has an error, then exports the web build. On every push to main it also [uploads the build to itch.io](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L100-L108) labeled with the commit hash, so the playable build always matches main without anyone exporting by hand. Godot's `--check-only` flag looked like the simpler way to check scripts, but it doesn't load autoloads like GameState and reports false errors, so the check loads each script inside the full project instead.
+
+#### Development and Iteration
+
+A early merging of Doga's combat environment introduced conflict indicators into a scene and thus rendered the project non-functional; I addressed this issue in [PR #14](https://github.com/dogamujde/fishing-game/pull/14). After that, I tested merged branches in Godot before opening their pull requests. When my fish attacks conflicted with Bryan's hearts, I [merged main into my branch](https://github.com/dogamujde/fishing-game/commit/af90d7c1e9fe8051985e7a32796bd0d18834f696) and kept both before [PR #21](https://github.com/dogamujde/fishing-game/pull/21).
+
+The largest problem occurred with Joseph’s minigame branch, in that when merging main, he maintained his own copies of “Bass.tres” and “Boss.tres,” and thus, merging this branch would replace Jason’s files, delete the art from both the bass and boss, and rename the boss “bass.” His second commit would delete both files, rendering the new world to no longer work. I made a fix branch from his work, [restored both files from main](https://github.com/dogamujde/fishing-game/commit/513414d76e3c24238c48a42ede6d874100b0f581), and merged it as [PR #28](https://github.com/dogamujde/fishing-game/pull/28), keeping his commits and his golden bubble. This mattered again in David's [PR #31](https://github.com/dogamujde/fishing-game/pull/31), which reads the `allowed_areas` field in those same files to decide which fish are new world fish.
+
+The pipeline's first run on main failed at the upload step. The log showed that itch.io needed a verified email, so I verified it and re-ran the job.
+
+#### Testing and Evaluation
+
+Before merging PR #28, I confirmed its file list no longer touched `Resources/Fish`, and after merging, the new world loaded with the Bass and boss art intact. The workflow now runs on every pull request, including David's PR #31, and each push to main updates our itch.io page with that commit's hash, so we can always see which build is live.
+
+One gap remains. Branch protection is off, so a failing check doesn't block a merge, and authors can merge their own pull requests without review. That has happened with mine and with David's, and only the repository owner can turn protection on.
+
+#### Your Contribution
+
+Teammates wrote the code on their own branches. I ran the process, reviewed and merged pull requests, resolved conflicts, made the PR #28 fix branch, and set up the workflow, the itch.io page and its API key secret.
+
+I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process. It also helped facilitate the creation of the itch.io workflow.
+
+
+#### Supporting Evidence
+- https://github.com/dogamujde/fishing-game/pull/28 - The fix branch for Joseph's work, whose file list shows no changes to the fish files.
+- https://github.com/dogamujde/fishing-game/commit/513414d76e3c24238c48a42ede6d874100b0f581 - The commit that restored Bass.tres and Boss.tres from main.
+- https://github.com/dogamujde/fishing-game/pull/30 - The pull request that added the build and deploy workflow.
+- https://github.com/dogamujde/fishing-game/actions/workflows/itch.yml - Every run of the workflow, including the failed first upload and the re-run.
+- https://github.com/dogamujde/fishing-game/commit/b2380dc556619c2b9d8558360bafe293b3077d17 - My fix for leftover conflict markers, which changed how I tested merges afterward.
+
 
