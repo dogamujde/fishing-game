@@ -48,4 +48,5 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 
 *The Codfather boss fight unlocks at level 5.*
+
 <img width="650" height="368" alt="boss" src="https://github.com/user-attachments/assets/6a1d6b21-5ed3-4212-bbdf-79363a80323c" />
