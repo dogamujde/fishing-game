@@ -111,7 +111,7 @@ I am claiming Mastered in Interaction Loops for designing and building our core 
 
 The loop I created crosses over three scenes. This includes the map, the minigame on top of it and a separate fight arena. Changing scenes throws the map away, so everything that has to survive the trip lives in GameState, an autoload. [start_fight](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L36-L59) saves the fish, where the player stood and the catch XP, and finish_fight holds the fight XP. When the map loads again, [main.gd](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/main.gd#L41-L53) puts the player back at the saved spot and pays out the fight XP. Keeping the fight inside the map scene would have avoided saving state, but Doga's arena was already its own scene with its own camera and walls, and a separate scene kept the two systems independent.
 
-Progress in the game runs with. [add_xp](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L33) loops, so one big reward can raise more than one level, and every level up sends `leveled_up`. The gate and the [level fences](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51) listen for that signal instead of checking every frame, and a fence that loads after its level is reached removes itself right away.
+Progress in the game runs on signals. [add_xp](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L33) loops, so one big reward can raise more than one level, and every level up sends `leveled_up`. The gate and the [level fences](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51) listen for that signal instead of checking every frame, and a fence that loads after its level is reached removes itself right away.
 
 #### Development and Iteration
 
@@ -121,9 +121,9 @@ Our initial plan had several areas, each unlocked by level along with a stronger
 
 #### Testing and Evaluation
 
-Throughout this process of developing the game, I checked the pacing against the numbers. Each level needs exactly 100 more XP than the last. Catching a Carp and winning the fight both give 100 XP, so three Carp reach level 3. A Bass gives 200, so two Bass reach level 4, and one Pike's 300 reaches level 5. That is about seven fish to the boss, which is short enough for the festival while still repeating the loop enough to feel like progress. Each area's fish give more XP to match the higher level costs, so each level takes one to three fish instead of more and more.
+Throughout this process of developing the game, I checked the pacing against the numbers. Each level needs exactly 100 more XP than the last. Catching a Carp and winning the fight both give 50 XP, so three Carp reach level 3. A Bass gives 200, so two Bass reach level 4, and one Pike's 300 reaches level 5. That is about seven fish to the boss, which is short enough for the festival while still repeating the loop enough to feel like progress. Each area's fish give more XP to match the higher level costs, so each level takes one to three fish instead of more and more.
 
-The edge cases hold up. Losing a fight keeps the catch XP, a level up during a catch shows its message after the catch message, and a fence that loads after its level is reached is already gone. The starter area has nothing left to offer once the gate opens, and progress is not saved between sessions.
+The edge cases hold up. Losing a fight keeps the catch XP, a level up during a catch shows its message after the catch message, and a fence that loads after its level is reached is already gone. The starter area has nothing left to offer once the gate opens, and progress is not saved between sessions. I also made sure to test each step of the loop in Godot as I built it.
 
 #### Your Contribution
 
@@ -138,5 +138,24 @@ For this part, I did use Claude, an AI assistant, to draft the code and help me 
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L59 - XP, level ups and the state that carries the loop across scenes.
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51 - Fences that open on the level up signal.
 - https://github.com/dogamujde/fishing-game/pull/22 - The new world and its level-locked zones.
+
+### Competency Claim(3): Design Context Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123  
+**Competency:** Design Context  
+**Relevant Game System(s):** The accessibility menu and Reduce motion, and the web build on itch.io  
+
+#### Claim
+
+I am claiming Mastered in Design Context for placing our accessibility and platform decisions in the context of who plays our game, what kind of game it is and where it is played. In my Accessibility Engineering sub-role, I added a Reduce motion setting based on published accessibility guidelines, made our settings reachable before play starts, and shaped the web build for a browser demo on a laptop.
+
+#### Technical Approach
+
+Our fights and minigame shake the screen for impact, but camera shake can make motion-sensitive players feel sick. Our proposal describes a cozy fishing game with fights like How to Fish, so the shake lands in a genre that many people play to relax. The [Xbox Accessibility Guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117) recommend avoiding camera shake or giving players an option to turn it off. After learning about this, I added Reduce motion as a single setting on the AccessibilityMenu autoload, and each of the three shake functions checks it first. Joseph wrote the minigame's shake, and David wrote the ones in the fish and boss fights. The check is two lines at the top of each function, so it didn't require restructuring my teammates' code, and one setting covers the whole game. The shake only adds impact, so turning it off doesn't hide anything the player needs.
+
+The festival setting also shaped the menu. Players walking up to a laptop won't read instructions first, so the menu lists every control, including attack and dodge. I also made the title screen's Settings button open the same menu, so a player can turn on Reduce motion before their first fight instead of discovering the shake partway through.
+
+The game is played in a browser from our itch.io page. Our proposal calls for top-down pixel art similar to the classic 2D Pokémon games, and pixel art only looks even when each game pixel covers a whole number of screen pixels. The game uses a 320 × 180 base resolution with integer scaling, and the itch.io embed is 1280 × 720, exactly four times larger, so the art stays sharp on a laptop or a projector. The build uses Godot's single-threaded web export. [Godot's documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) explains that threaded web builds need special server headers, and that the single-threaded export is more compatible with sites like itch.io.
 
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
