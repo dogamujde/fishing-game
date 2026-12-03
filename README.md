@@ -32,7 +32,7 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 ### Main Role
 
-**Technical Producer.** I ran the team's process and tools. I set up our branch and pull request workflow, assigned tasks and deadlines in Discord, reviewed and merged 26 of our 30 pull requests, and resolved our merge conflicts. I built the GitHub Actions workflow that checks every pull request and publishes main to itch.io, and I set up the itch.io page, the festival slide and this README. In our initial plan, I named knowing when to stop adding complexity as our biggest challenge, so I scoped the game down to one new world that holds the boss so we could finish on time.
+**Technical Producer.** I coordinated the group's process and tools. I established the branch and pull request process, assigned task lists and deadlines via Discord, reviewed and merged 26 of our 30 pull requests, and fixed all our merge conflicts. I created the GitHub Actions workflow that tests every pull request and pushes main to itch.io, and I made the itch.io page, the festival slide, and this README. As a part of our plan, I identified "knowing when to stop" as the greatest risk in terms of adding more complexity to the project, and therefore limited the scope of the game to just one new world with the boss.
 
 ### Sub-Role
 
