@@ -46,3 +46,6 @@ The game needed its systems connected early, so I also built work that falls und
 - **Progression.** I made Doga's gate move the player between worlds ([0c5f16b](https://github.com/dogamujde/fishing-game/commit/0c5f16bb8e191611cb3d224a14b1bdeb25bc8431)) and added the level 4 and 5 fences ([a66cee9](https://github.com/dogamujde/fishing-game/commit/a66cee97b30eea9a9c7b6b1a69727aedc6453ef0)).
 - **Fish and boss.** I built the first fish attacks ([b4c342f](https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37)) and the BossFish class that David's boss builds on ([7f9c6f6](https://github.com/dogamujde/fishing-game/commit/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9)).
 - **Text box.** I built the Pokémon-style text box and its message queue ([6456890](https://github.com/dogamujde/fishing-game/commit/6456890809604841f3732b79be1970458e1746fd)).
+
+### Joint contributions
+The fight was a group effort. Doga built the arena, the dash and the attack hitbox, I built the fight flow and the first fish attacks, Bryan added the hearts, Jason added the animations and result cards, and David built the special moves and the boss attacks. The fishing loop combines Joseph's minigame, Jason's spot markers and my hook-up and XP rewards.
