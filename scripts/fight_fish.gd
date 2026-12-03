@@ -1,4 +1,3 @@
-
 class_name FightFish
 extends CharacterBody2D
 ## Regular fish combat. Boss behavior remains in boss_fish.gd.
@@ -21,8 +20,8 @@ var fish: FishType = null
 var target: Player = null
 var swim_area := Rect2(28, 44, 264, 116)
 
-var max_hp: int = 3
-var hp: int = 3
+var max_hp: int = 5
+var hp: int = 5
 
 var swim_target: Vector2
 var swim_timer: float = 0.0
@@ -49,11 +48,18 @@ var swim_pick_min: float = 1.5
 var swim_pick_max: float = 3.0
 var swim_speed_scale: float = 1.0
 
-# Special ability cooldown.
 var ability_cooldown: float = 0.0
-
-# Attack warning.
 var warning_text: String = "CHARGE!"
+
+# New World combat tuning.
+var new_world_fish: bool = false
+
+# Retreat behavior.
+var retreating: bool = false
+var retreat_health_percent: float = 0.35
+var retreat_distance: float = 45.0
+var retreat_cooldown: float = 0.0
+var retreat_cooldown_duration: float = 4.5
 
 # CARP: Bubble Shield.
 var guard_active: bool = false
@@ -93,7 +99,8 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 	fish = fish_type
 	swim_area = area
 
-	max_hp = 3 + roundi(fish.difficulty * 5.0)
+	# Slightly more health for regular fish.
+	max_hp = 5 + roundi(fish.difficulty * 5.0)
 	hp = max_hp
 
 	attack_every = lerpf(4.2, 3.4, fish.difficulty)
@@ -107,10 +114,12 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 	swim_pick_min = 1.5
 	swim_pick_max = 3.0
 
+	new_world_fish = _is_new_world_fish()
+
 	match fish.pattern:
 
 		FishType.MovePattern.SMOOTH:
-			# CARP: Slow and defensive.
+			# CARP: Defensive, with a bubble shield.
 			swim_speed_scale = 0.72
 			attack_every += 0.85
 			windup_time += 0.18
@@ -125,7 +134,7 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 			ability_cooldown = 6.0
 
 		FishType.MovePattern.DARTY:
-			# BASS: Faster movement.
+			# BASS: Fast movement and double dash.
 			swim_speed_scale = 1.2
 			attack_every *= 0.95
 			windup_time *= 0.95
@@ -154,8 +163,38 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 
 			ability_cooldown = 7.0
 
+		FishType.MovePattern.CHAOTIC:
+			# Unpredictable fish.
+			swim_speed_scale = 1.25
+			attack_every *= 0.85
+			windup_time *= 0.85
+			charge_speed *= 1.12
+
+			charge_duration = 0.42
+			rest_duration = 0.45
+
+			swim_pick_min = 0.45
+			swim_pick_max = 1.0
+
+			ability_cooldown = 5.0
+
+	# Slightly increase attack frequency.
+	attack_every *= 0.90
+
+	# New World fish get additional opportunities to attack.
+	if new_world_fish:
+		attack_every *= 0.85
+		windup_time *= 0.90
+		rest_duration *= 0.90
+		ability_cooldown *= 0.85
+
 	normal_windup_time = windup_time
-	attack_timer = attack_every + 1.0
+
+	if new_world_fish:
+		attack_timer = minf(attack_every * 0.45, 1.4)
+		ability_cooldown = minf(ability_cooldown, 2.0)
+	else:
+		attack_timer = attack_every + 0.5
 
 	motion.frames = fish.motion_frames
 
@@ -172,6 +211,25 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 	)
 
 	queue_redraw()
+
+
+func _is_new_world_fish() -> bool:
+	if fish == null:
+		return false
+
+	for area_name in fish.allowed_areas:
+		var normalized := area_name.to_lower().replace(" ", "_")
+
+		if (
+			"new" in normalized
+			or "second" in normalized
+			or "world2" in normalized
+			or "world_2" in normalized
+			or "area2" in normalized
+		):
+			return true
+
+	return false
 
 
 func _ready() -> void:
@@ -193,6 +251,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	ability_cooldown = maxf(ability_cooldown - delta, 0.0)
+	retreat_cooldown = maxf(retreat_cooldown - delta, 0.0)
 
 	if guard_active:
 		guard_timer -= delta
@@ -251,6 +310,53 @@ func _physics_process(delta: float) -> void:
 
 
 # ==================================================
+# RETREAT DESTINATION
+# ==================================================
+
+func _begin_retreat() -> void:
+
+	if not target:
+		return
+
+	var away_direction := target.global_position.direction_to(
+		global_position
+	)
+
+	if away_direction == Vector2.ZERO:
+		away_direction = position.direction_to(swim_area.get_center())
+
+	if away_direction == Vector2.ZERO:
+		away_direction = Vector2.RIGHT
+
+	var destination := position + away_direction * retreat_distance
+
+	# Keep the retreat destination inside the swimming area.
+	var min_x := swim_area.position.x + 10.0
+	var max_x := swim_area.end.x - 10.0
+	var min_y := swim_area.position.y + 10.0
+	var max_y := swim_area.end.y - 10.0
+
+	destination.x = clampf(destination.x, min_x, max_x)
+	destination.y = clampf(destination.y, min_y, max_y)
+
+	# If the player is against a wall, try moving toward the middle instead.
+	if position.distance_to(destination) < 15.0:
+
+		away_direction = position.direction_to(swim_area.get_center())
+
+		if away_direction == Vector2.ZERO:
+			away_direction = Vector2.RIGHT
+
+		destination = position + away_direction * retreat_distance
+
+		destination.x = clampf(destination.x, min_x, max_x)
+		destination.y = clampf(destination.y, min_y, max_y)
+
+	swim_target = destination
+	swim_timer = 2.0
+
+
+# ==================================================
 # SWIMMING
 # ==================================================
 
@@ -258,34 +364,46 @@ func _swim(delta: float) -> void:
 
 	swim_timer -= delta
 
+	# Finish the short retreat once the fish reaches its destination.
+	if retreating and position.distance_to(swim_target) < 5.0:
+		retreating = false
+		retreat_cooldown = retreat_cooldown_duration
+		swim_timer = 0.0
+
 	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:
 
-		swim_target.x = randf_range(
-			swim_area.position.x,
-			swim_area.end.x
-		)
-
-		if fish.pattern == FishType.MovePattern.SINK_RISE:
-
-			var vertical_phase := sin(style_time * 1.35)
-
-			swim_target.y = lerpf(
-				swim_area.position.y + 8.0,
-				swim_area.end.y - 8.0,
-				(vertical_phase + 1.0) * 0.5
-			)
+		if retreating and target:
+			_begin_retreat()
 
 		else:
 
-			swim_target.y = randf_range(
-				swim_area.position.y,
-				swim_area.end.y
+			# Choose a destination slightly inside the movement boundaries.
+			swim_target.x = randf_range(
+				swim_area.position.x + 8.0,
+				swim_area.end.x - 8.0
 			)
 
-		swim_timer = randf_range(
-			swim_pick_min,
-			swim_pick_max
-		)
+			if fish.pattern == FishType.MovePattern.SINK_RISE:
+
+				var vertical_phase := sin(style_time * 1.35)
+
+				swim_target.y = lerpf(
+					swim_area.position.y + 12.0,
+					swim_area.end.y - 12.0,
+					(vertical_phase + 1.0) * 0.5
+				)
+
+			else:
+
+				swim_target.y = randf_range(
+					swim_area.position.y + 8.0,
+					swim_area.end.y - 8.0
+				)
+
+			swim_timer = randf_range(
+				swim_pick_min,
+				swim_pick_max
+			)
 
 	var dir := position.direction_to(swim_target)
 
@@ -298,27 +416,45 @@ func _swim(delta: float) -> void:
 			)
 		).normalized()
 
+	elif fish.pattern == FishType.MovePattern.CHAOTIC:
+
+		# Smooth variation instead of random direction changes.
+		dir = (
+			dir + Vector2(
+				sin(style_time * 4.0) * 0.2,
+				cos(style_time * 5.0) * 0.2
+			)
+		).normalized()
+
 	sprite.flip_h = dir.x > 0
 
-	velocity = dir * swim_speed * swim_speed_scale
+	var current_speed := swim_speed * swim_speed_scale
+
+	if retreating:
+		current_speed *= 1.2
+
+	velocity = dir * current_speed
 	move_and_slide()
+
+	# If the fish reaches its retreat destination, resume normal swimming.
+	if retreating and position.distance_to(swim_target) < 7.0:
+		retreating = false
+		retreat_cooldown = retreat_cooldown_duration
+		swim_timer = 0.0
 
 	attack_timer -= delta
 
 	if not target:
 		return
 
-	# Special abilities have their own timer.
-	# They can only start during swimming, with enough space
-	# between the special and the next regular Charge attack.
-	if (
-		ability_cooldown <= 0.0
-		and attack_timer > 1.25
-	):
+	# Special attacks get priority when ready.
+	var special_gate := 0.45 if new_world_fish else 1.25
+
+	if ability_cooldown <= 0.0 and attack_timer > special_gate:
 		_start_special_ability()
 		return
 
-	# Regular Charge attack.
+	# Regular charge.
 	if attack_timer <= 0.0:
 		warning_text = "CHARGE!"
 		_set_state(State.WINDUP)
@@ -334,17 +470,23 @@ func _start_special_ability() -> void:
 
 		FishType.MovePattern.SMOOTH:
 			warning_text = "BUBBLE SHIELD!"
-			ability_cooldown = 13.0
+			ability_cooldown = 8.0 if new_world_fish else 13.0
 
 		FishType.MovePattern.DARTY:
 			warning_text = "DOUBLE DASH!"
-			ability_cooldown = 12.0
+			ability_cooldown = 7.5 if new_world_fish else 12.0
 			special_dash_count = 0
 			special_dash_hit = false
 
 		FishType.MovePattern.SINK_RISE:
 			warning_text = "SHOCKWAVE!"
-			ability_cooldown = 11.0
+			ability_cooldown = 8.0 if new_world_fish else 11.0
+
+		FishType.MovePattern.CHAOTIC:
+			warning_text = "WILD ATTACK!"
+			ability_cooldown = 7.0 if new_world_fish else 10.0
+			special_dash_count = 0
+			special_dash_hit = false
 
 	_set_state(State.SPECIAL_WINDUP)
 
@@ -363,25 +505,16 @@ func _windup() -> void:
 	match fish.pattern:
 
 		FishType.MovePattern.SMOOTH:
-
 			velocity = Vector2.ZERO
 			move_and_slide()
-
-			sprite.position.x = round(
-				sin(state_time * 24.0)
-			)
+			sprite.position.x = round(sin(state_time * 24.0))
 
 		FishType.MovePattern.DARTY:
-
 			velocity = Vector2.ZERO
 			move_and_slide()
-
-			sprite.position.x = round(
-				sin(state_time * 65.0) * 2.0
-			)
+			sprite.position.x = round(sin(state_time * 65.0) * 2.0)
 
 		FishType.MovePattern.SINK_RISE:
-
 			var lined_up_y := lerpf(
 				global_position.y,
 				target.global_position.y,
@@ -394,9 +527,11 @@ func _windup() -> void:
 				swim_area.end.y
 			)
 
-			sprite.position.x = round(
-				sin(state_time * 42.0) * 1.5
-			)
+			sprite.position.x = round(sin(state_time * 42.0) * 1.5)
+
+		FishType.MovePattern.CHAOTIC:
+			# Keep the visual movement on the sprite only.
+			sprite.position.x = round(sin(state_time * 55.0) * 3.0)
 
 	if state_time >= windup_time:
 
@@ -422,7 +557,6 @@ func _charge() -> void:
 
 		if hit is Player:
 			hit.take_damage()
-
 			_finish_charge()
 			return
 
@@ -431,13 +565,11 @@ func _charge() -> void:
 
 
 func _finish_charge() -> void:
-
-	# Regular Charge attacks no longer trigger special abilities.
 	_set_state(State.REST)
 
 
 # ==================================================
-# INDEPENDENT SPECIAL ABILITY WINDUP
+# SPECIAL ABILITY WINDUP
 # ==================================================
 
 func _special_windup() -> void:
@@ -450,31 +582,34 @@ func _special_windup() -> void:
 	velocity = Vector2.ZERO
 	move_and_slide()
 
-	# Each special has its own warning period.
-	sprite.position.x = round(
-		sin(state_time * 30.0) * 1.5
-	)
+	sprite.position.x = round(sin(state_time * 30.0) * 1.5)
 
-	if state_time < SPECIAL_WINDUP_TIME:
+	var special_warning := SPECIAL_WINDUP_TIME
+
+	if new_world_fish:
+		special_warning *= 0.7
+
+	if state_time < special_warning:
 		return
 
 	match fish.pattern:
 
 		FishType.MovePattern.SMOOTH:
-			# CARP: Activate Bubble Shield.
 			guard_active = true
 			guard_timer = 0.9
 			_set_state(State.SPECIAL)
 
 		FishType.MovePattern.DARTY:
-			# BASS: Begin the independent Double Dash.
 			special_dash_count = 0
 			_start_bass_special_dash()
 
 		FishType.MovePattern.SINK_RISE:
-			# PIKE: Release the independent Shockwave.
 			_start_shockwave()
 			_set_state(State.REST)
+
+		FishType.MovePattern.CHAOTIC:
+			special_dash_count = 0
+			_start_bass_special_dash()
 
 
 # ==================================================
@@ -486,14 +621,15 @@ func _special() -> void:
 	match fish.pattern:
 
 		FishType.MovePattern.SMOOTH:
-			# CARP: Keep the shield active until its timer expires.
 			velocity = Vector2.ZERO
 
 			if not guard_active:
 				_set_state(State.REST)
 
 		FishType.MovePattern.DARTY:
-			# BASS: Perform one special dash at a time.
+			_bass_special_dash()
+
+		FishType.MovePattern.CHAOTIC:
 			_bass_special_dash()
 
 		FishType.MovePattern.SINK_RISE:
@@ -501,7 +637,7 @@ func _special() -> void:
 
 
 # ==================================================
-# BASS: INDEPENDENT DOUBLE DASH
+# BASS / CHAOTIC: DOUBLE DASH
 # ==================================================
 
 func _start_bass_special_dash() -> void:
@@ -514,13 +650,21 @@ func _start_bass_special_dash() -> void:
 		target.global_position
 	)
 
+	if fish.pattern == FishType.MovePattern.CHAOTIC:
+		charge_dir = charge_dir.rotated(randf_range(-0.65, 0.65))
+
 	special_dash_hit = false
 	_set_state(State.SPECIAL)
 
 
 func _bass_special_dash() -> void:
 
-	velocity = charge_dir * BASS_SPECIAL_DASH_SPEED
+	var dash_speed := BASS_SPECIAL_DASH_SPEED
+
+	if fish.pattern == FishType.MovePattern.CHAOTIC:
+		dash_speed *= 1.15
+
+	velocity = charge_dir * dash_speed
 	move_and_slide()
 
 	if not special_dash_hit:
@@ -546,7 +690,7 @@ func _bass_special_dash() -> void:
 
 
 # ==================================================
-# PIKE: INDEPENDENT SHOCKWAVE
+# PIKE: SHOCKWAVE
 # ==================================================
 
 func _start_shockwave() -> void:
@@ -580,7 +724,6 @@ func _update_shockwave(delta: float) -> void:
 		)
 
 		if crossed_ring:
-
 			target.take_damage()
 			shockwave_hit = true
 
@@ -650,10 +793,7 @@ func _set_state(new_state: State) -> void:
 
 	if new_state == State.SWIM:
 
-		attack_timer = attack_every * randf_range(
-			0.9,
-			1.1
-		)
+		attack_timer = attack_every * randf_range(0.9, 1.1)
 
 		warning_text = ""
 
@@ -669,14 +809,22 @@ func take_hit(damage: int) -> void:
 	if hp <= 0:
 		return
 
-	# CARP: Bubble Shield blocks incoming attacks.
 	if guard_active:
-
 		print("Carp blocked the attack!")
 		return
 
 	hp -= damage
 	hurt_timer = 0.25
+
+	# Begin a short retreat when health reaches 35% or lower.
+	if (
+		float(hp) / float(max_hp) <= retreat_health_percent
+		and not retreating
+		and retreat_cooldown <= 0.0
+		and hp > 0
+	):
+		retreating = true
+		_begin_retreat()
 
 	queue_redraw()
 
@@ -711,7 +859,6 @@ func take_hit(damage: int) -> void:
 
 func _draw() -> void:
 
-	# FISH HEALTH BAR.
 	draw_rect(
 		Rect2(-13, -15, 26, 4),
 		Color(0.15, 0.15, 0.25)
@@ -721,10 +868,6 @@ func _draw() -> void:
 		Rect2(-12, -14, 24.0 * float(hp) / float(max_hp), 2),
 		Color(0.9, 0.3, 0.3)
 	)
-
-	# ------------------------------------------
-	# ATTACK WARNING TEXT
-	# ------------------------------------------
 
 	if state == State.WINDUP or state == State.SPECIAL_WINDUP:
 
@@ -750,7 +893,6 @@ func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var warning_pos := Vector2(-50, -40)
 
-		# One consistent, clean outline instead of offset shadows.
 		draw_string_outline(
 			font,
 			warning_pos,
@@ -772,10 +914,7 @@ func _draw() -> void:
 			Color(1.0, 0.85, 0.25)
 		)
 
-	# ------------------------------------------
-	# CARP: TRANSLUCENT BUBBLE SHIELD
-	# ------------------------------------------
-
+	# CARP: BUBBLE SHIELD.
 	if guard_active:
 
 		var bubble_pulse := sin(anim_time * 5.0) * 1.2
@@ -825,17 +964,12 @@ func _draw() -> void:
 			Color(0.75, 0.95, 1.0, 0.8)
 		)
 
-	# ------------------------------------------
-	# BASS: YELLOW ELECTRIC DOUBLE DASH
-	# ------------------------------------------
-
+	# BASS: ELECTRIC DOUBLE DASH.
 	if fish.pattern == FishType.MovePattern.DARTY:
 
 		if state == State.SPECIAL_WINDUP or state == State.SPECIAL or state == State.SPECIAL_PAUSE:
 
-			var electric_pulse := (
-				0.8 + sin(anim_time * 18.0) * 0.2
-			)
+			var electric_pulse := 0.8 + sin(anim_time * 18.0) * 0.2
 
 			draw_circle(
 				Vector2.ZERO,
@@ -855,16 +989,9 @@ func _draw() -> void:
 
 			for i in range(4):
 
-				var angle := (
-					float(i) * TAU / 4.0
-					+ anim_time * 1.4
-				)
+				var angle := float(i) * TAU / 4.0 + anim_time * 1.4
 
-				var direction := Vector2(
-					cos(angle),
-					sin(angle)
-				)
-
+				var direction := Vector2(cos(angle), sin(angle))
 				var start := direction * 12.0
 				var middle := direction * 19.0
 
@@ -898,10 +1025,7 @@ func _draw() -> void:
 
 			for i in range(4):
 
-				var spark_angle := (
-					float(i) * TAU / 4.0
-					- anim_time * 2.0
-				)
+				var spark_angle := float(i) * TAU / 4.0 - anim_time * 2.0
 
 				var spark_position := Vector2(
 					cos(spark_angle) * 26.0,
@@ -914,10 +1038,7 @@ func _draw() -> void:
 					Color(1.0, 1.0, 0.65, 0.9)
 				)
 
-	# ------------------------------------------
-	# PIKE: ONE EXPANDING SHOCKWAVE RING
-	# ------------------------------------------
-
+	# PIKE: SHOCKWAVE RING.
 	if shockwave_active:
 
 		draw_arc(
