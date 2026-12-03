@@ -32,7 +32,7 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 ### Main Role
 
-**Technical Producer.** I coordinated the group's process and tools. I established the branch and pull request process, assigned task lists and deadlines via Discord, reviewed and merged 26 of our 30 pull requests, and fixed all our merge conflicts. I created the GitHub Actions workflow that tests every pull request and pushes main to itch.io, and I made the itch.io page, the festival slide, and this README. As a part of our plan, I identified "knowing when to stop" as the greatest risk in terms of adding more complexity to the project, and therefore limited the scope of the game to just one new world with the boss.
+**Technical Producer.** I coordinated the group's process and tools. I established the branch and pull request process, assigned task lists and deadlines via Discord, reviewed and merged 26 of our 30 pull requests, and fixed our merge conflicts. I created the GitHub Actions workflow that tests every pull request and pushes main to itch.io, and I made the itch.io page, the festival slide, and this README. As a part of our plan, I identified "knowing when to stop" as the greatest risk in terms of adding more complexity to the project, and therefore limited the scope of the game to just one new world with the boss.
 
 ### Sub-Role
 
@@ -50,6 +50,7 @@ The game needed its systems connected early, so I also built work that falls und
 ### Joint contributions
 The fight was a group effort. Doga built the arena, the dash and the attack hitbox, I built the fight flow and the first fish attacks, Bryan added the hearts, Jason added the animations and result cards, and David built the special moves and the boss attacks. The fishing loop combines Joseph's minigame, Jason's spot markers and my hook-up and XP rewards.
 
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ### Competency Claim(1): Versioning and Team Development Mastered
 
 **Name:** Dhruv Sharma  
@@ -63,13 +64,13 @@ I am claiming Mastered in Versioning and Team Development for running our team's
 
 #### Technical Approach
 
-Godot saves scenes and resources as text, so Git can merge them without any warning even when a merge quietly overwrites someone's work, and one broken script stops the whole game. Every feature went on its own branch named after its owner and reached main only through a pull request that was tested in Godot first. When a branch fell behind, I merged main into it and tested there, so conflicts were solved before they reached main.
+Godot saves scenes and resources as text, so Git can merge them without any warning even when a merge quietly overwrites someone's work, and one broken script stops the whole game. Features went on their own branches named after their owners and reached main through pull requests that were tested in Godot first. When a branch fell behind, I merged main into it and tested there, so conflicts were solved before they reached main.
 
 To catch what a quick test misses, I added a GitHub Actions workflow ([itch.yml](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml)). This workflow imports the project every time, [loads every script](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L49-L75) and fails if any has an error, then exports the web build. On every push to main it also [uploads the build to itch.io](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L100-L108) labeled with the commit hash, so the playable build always matches main without anyone exporting by hand. Godot's `--check-only` flag looked like the simpler way to check scripts, but it doesn't load autoloads like GameState and reports false errors, so the check loads each script inside the full project instead.
 
 #### Development and Iteration
 
-A early merging of Doga's combat environment introduced conflict indicators into a scene and thus rendered the project non-functional; I addressed this issue in [PR #14](https://github.com/dogamujde/fishing-game/pull/14). After that, I tested merged branches in Godot before opening their pull requests. When my fish attacks conflicted with Bryan's hearts, I [merged main into my branch](https://github.com/dogamujde/fishing-game/commit/af90d7c1e9fe8051985e7a32796bd0d18834f696) and kept both before [PR #21](https://github.com/dogamujde/fishing-game/pull/21).
+A early merge of Doga's combat environment introduced conflict indicators into a scene and thus rendered the project non-functional; I addressed this issue in [PR #14](https://github.com/dogamujde/fishing-game/pull/14). After that, I tested merged branches in Godot before opening their pull requests. When my fish attacks conflicted with Bryan's hearts, I [merged main into my branch](https://github.com/dogamujde/fishing-game/commit/af90d7c1e9fe8051985e7a32796bd0d18834f696) and kept both before [PR #21](https://github.com/dogamujde/fishing-game/pull/21).
 
 The largest problem occurred with Joseph’s minigame branch, in that when merging main, he maintained his own copies of “Bass.tres” and “Boss.tres,” and thus, merging this branch would replace Jason’s files, delete the art from both the bass and boss, and rename the boss “bass.” His second commit would delete both files, rendering the new world to no longer work. I made a fix branch from his work, [restored both files from main](https://github.com/dogamujde/fishing-game/commit/513414d76e3c24238c48a42ede6d874100b0f581), and merged it as [PR #28](https://github.com/dogamujde/fishing-game/pull/28), keeping his commits and his golden bubble. This mattered again in David's [PR #31](https://github.com/dogamujde/fishing-game/pull/31), which reads the `allowed_areas` field in those same files to decide which fish are new world fish.
 
@@ -95,7 +96,7 @@ I did utilize Claude as an AI assistant that helped me check the code and preven
 - https://github.com/dogamujde/fishing-game/actions/workflows/itch.yml - Every run of the workflow, including the failed first upload and the re-run.
 - https://github.com/dogamujde/fishing-game/commit/b2380dc556619c2b9d8558360bafe293b3077d17 - My fix for leftover conflict markers, which changed how I tested merges afterward.
 
-
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ### Competency Claim(2): Interaction Loops Mastered
 
 **Name:** Dhruv Sharma  
@@ -138,7 +139,7 @@ For this part, I did use Claude, an AI assistant, to draft the code and help me 
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L59 - XP, level ups and the state that carries the loop across scenes.
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51 - Fences that open on the level up signal.
 - https://github.com/dogamujde/fishing-game/pull/22 - The new world and its level-locked zones.
-
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ### Competency Claim(3): Design Context Mastered
 
 **Name:** Dhruv Sharma  
@@ -185,6 +186,7 @@ I used AI to help me understand how I can fulfill my role and make the game more
 - https://github.com/dogamujde/fishing-game/commit/893a53e82cee7c517e958416c04a8f2613ffbed7 - The 320 × 180 resolution with integer scaling.
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L77-L98 - The single-threaded web export.
 - https://dhruv123321.itch.io/the-codfather - The game running in the browser.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
 ### Competency Claim(4): Interaction Design Mastered
 
@@ -230,4 +232,6 @@ I used Claude, an AI assistant, to draft the attack states, the warning drawing,
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/text_box.gd#L38-L53 - Tips that show once and pause the game.
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51 - The fence lock and unlock messages.
 - https://github.com/dogamujde/fishing-game/pull/31 - David's change that makes new world fish attack sooner, after my request.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
