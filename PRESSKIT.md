@@ -4,19 +4,15 @@
 
 
 ## Fact Sheet
+
+| Game | The Codfather |
 |---|---|
 | Team | Six students in ECS 179 Gameplay Programming at UC Davis |
-
 | Platform | Web browser |
-
 | Engine | Godot 4.7.2 |
-
-| Released December 2026 |
-
+| Released | December 2026 |
 | Play it | https://dhruv123321.itch.io/the-codfather |
-
 | Source code | https://github.com/dogamujde/fishing-game |
-
 
 ## Description
 
