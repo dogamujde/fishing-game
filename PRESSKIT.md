@@ -11,7 +11,7 @@
 
 | Engine | Godot 4.7.2 |
 
-| Released | December 2026 |
+| Released December 2026 |
 
 | Play it | https://dhruv123321.itch.io/the-codfather |
 
@@ -50,3 +50,21 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 *The Codfather boss fight unlocks at level 5.*
 
 <img width="650" height="368" alt="boss" src="https://github.com/user-attachments/assets/6a1d6b21-5ed3-4212-bbdf-79363a80323c" />
+
+
+## Team
+
+| Name | Role |
+|---|---|
+
+| Doga Mujde | Movement and Interaction Systems |
+
+| Jason Liang | Technical Artist |
+
+| Joseph Tran | Gameplay Systems Programmer |
+
+| David Prado | AI and Behavior Design |
+
+| Bryan Arredondo | User Interface and Input |
+
+| Dhruv Sharma | Technical Producer |
