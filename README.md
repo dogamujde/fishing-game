@@ -158,4 +158,76 @@ The festival setting also shaped the menu. Players walking up to a laptop won't 
 
 The game is played in a browser from our itch.io page. Our proposal calls for top-down pixel art similar to the classic 2D Pokémon games, and pixel art only looks even when each game pixel covers a whole number of screen pixels. The game uses a 320 × 180 base resolution with integer scaling, and the itch.io embed is 1280 × 720, exactly four times larger, so the art stays sharp on a laptop or a projector. The build uses Godot's single-threaded web export. [Godot's documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) explains that threaded web builds need special server headers, and that the single-threaded export is more compatible with sites like itch.io.
 
+#### Development and Iteration
+
+The menu started as a controls list that only Esc could open ([f93c5b2](https://github.com/dogamujde/fishing-game/commit/f93c5b24448efdb755a57098a2256acfbe7cf89e)). I replaced Bryan's placeholder Settings panel with it ([8fde8cd](https://github.com/dogamujde/fishing-game/commit/8fde8cdd0afc6757babfec88aed349e0698336de)), then added a Close button and grouped the move keys into one row so every control fits on the 180-pixel-tall screen ([013a540](https://github.com/dogamujde/fishing-game/commit/013a5400f9938b48bb6c3c1643e99d37e95a0792)). Our initial plan had remappable controls and a text size setting, but once several systems used screen shake, shake became the bigger barrier, so I built Reduce motion first ([284bb9f](https://github.com/dogamujde/fishing-game/commit/284bb9f76859997df6f25ef13c6dca399e438aad)).
+
+On the platform side, the first itch.io upload showed up as a download until I set the project type to HTML, and our festival QR code led to a missing page until I made the itch.io page public.
+
+#### Testing and Evaluation
+
+I turned Reduce motion on and checked that the minigame box no longer jerks when a fish is hooked, and Claude's automated checks on a copy measured the boss camera shake dropping from about 13 pixels to 0. I also checked the itch.io build in a browser and scanned the QR code with a phone. Because the check sits inside each shake function, David's later fight changes, including [PR #31](https://github.com/dogamujde/fishing-game/pull/31), stayed covered without extra work.
+
+Reduce motion isn't saved between sessions, the boss intro's zoom still plays with it on, and the remappable controls and text size setting are still missing.
+
+#### Your Contribution
+
+I built the menu and Reduce motion, wired Bryan's Settings button to the menu, added the check to Joseph's and David's shake functions, and set up the itch.io page and its embed.
+
+I used AI to help me understand how I can fulfill my role and make the game more accessible when Claude suggested Reduce motion and the single-threaded export. I worked with Claude to draft the menu and workflow code, and ran automated checks. 
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/pull/29 - The Settings button, menu changes and Reduce motion.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/accessibility_menu.gd#L40-L45 - The Reduce motion toggle.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/boss_fish.gd#L414-L416 - One of the three shake checks.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/title_screen.gd#L9 - The Settings button opening the Esc menu.
+- https://github.com/dogamujde/fishing-game/commit/893a53e82cee7c517e958416c04a8f2613ffbed7 - The 320 × 180 resolution with integer scaling.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L77-L98 - The single-threaded web export.
+- https://dhruv123321.itch.io/the-codfather - The game running in the browser.
+
+### Competency Claim(4): Interaction Design Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123  
+**Competency:** Interaction Design  
+**Relevant Game System(s):** Fish attack warnings, tutorial tips and the text box, and level fence feedback  
+
+#### Claim
+
+I am claiming Mastered in Interaction Design for making the game's dangers and locked paths readable while they happen. I built attack warnings that use shape and motion, tutorial tips that pause play, and fences that explain what they need, and I pushed for a change when testing showed fast players would never see the warnings.
+
+#### Technical Approach
+
+The fight fish runs on a small state machine of swimming, winding up, charging and resting. During the [wind-up](https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L86-L92), the fish turns to face the player, shakes, and shows a [yellow ! with a dark outline](https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L130-L136) so it stands out on any ground. The wind-up shrinks from 0.9 seconds to 0.55 as fish get harder, and Doga's dash makes the player briefly impossible to hit, so the ! works as a clear cue to dodge. Following the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/), the warning relies on shape and motion instead of color alone.
+
+Tips go through a [message queue](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/text_box.gd#L38-L53) that shows each tip only once and pauses the game while it is open, so instructions never compete with a moving fish. The first fight's tip explains the ! right when the player needs it ([d41201f](https://github.com/dogamujde/fishing-game/commit/d41201f42fa50a5720e031ec315816c27c4d34ed)). Walking up to a level fence [shows the level needed](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51) and the player's current level. The gate and locked fishing spots use the same message, so every lock reads as a goal instead of a bug. When the player reaches that level, the fence disappears with a message deferred until after the level up message.
+
+#### Development and Iteration
+
+The first fight fish only swam around ([85e032f](https://github.com/dogamujde/fishing-game/commit/85e032f867c0d9bc58fe43c3c228a299af9ce7b2)), so fights had no threat, and I added the charge with its ! warning ([b4c342f](https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37)). Each hit briefly stuns a fish, and fast attacks could keep the boss stunned so it never attacked, so the boss ignores that stun ([7f9c6f6](https://github.com/dogamujde/fishing-game/commit/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9)). David later built named warnings like CHARGE! and DOUBLE DASH! on the same wind-up state.
+
+The biggest iteration came from evaluating the result. Automated test fights showed that a player attacking quickly killed a normal fish in about two seconds, before it ever wound up, so those players would never see the warnings. I decided the starter Carp should stay easy for learning and asked David to make the new world fish fight back, and his [PR #31](https://github.com/dogamujde/fishing-game/pull/31) made their [first attack come within 1.4 seconds](https://github.com/dogamujde/fishing-game/blob/5cb3f00ede2cc026b5978f81a7b4ff83f377cf2a/scripts/fight_fish.gd#L184-L197).
+
+
+#### Testing and Evaluation
+
+I checked each warning, tip and lock message in the game myself. In automated fights against an earlier boss, a player that stood still lost in about 12 seconds, while one that dashed whenever a warning appeared won after taking one or two hits. That shows the warning gives enough time to react.
+
+The tips are text only, so a player who skips through them can miss how to dodge. There is no sound cue for attacks yet, and we haven't tested the warnings with colorblind players.
+
+#### Your Contribution
+
+I built the wind-up state and the ! warning, the tip system and its pause, and the fence messages. Doga built the dash and its invincibility, and David built the special moves, the named warnings and the new world fish change.
+
+I used Claude, an AI assistant, to draft the attack states, the warning drawing, the tip system and the fence code, and to run the automated test fights. I worked with Claude throughout this process, and I decided to keep the Carp easy and have the new world fish fight back.
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37 - The wind-up state and the ! warning.
+- https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L130-L136 - The ! drawn with a dark outline.
+- https://github.com/dogamujde/fishing-game/commit/d41201f42fa50a5720e031ec315816c27c4d34ed - The fight tip that explains the !.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/text_box.gd#L38-L53 - Tips that show once and pause the game.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51 - The fence lock and unlock messages.
+- https://github.com/dogamujde/fishing-game/pull/31 - David's change that makes new world fish attack sooner, after my request.
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
