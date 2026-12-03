@@ -61,4 +61,9 @@ The fight was a group effort. Doga built the arena, the dash and the attack hitb
 
 I am claiming Mastered in Versioning and Team Development for running our team's Git process as Technical Producer. I set up our branch and pull request workflow, reviewed and merged 26 of our 30 pull requests, and built a pipeline that checks every pull request and publishes main to itch.io.
 
+#### Technical Approach
+
+Godot saves scenes and resources as text, so Git can merge them without any warning even when a merge quietly overwrites someone's work, and one broken script stops the whole game. Every feature went on its own branch named after its owner and reached main only through a pull request that was tested in Godot first. When a branch fell behind, I merged main into it and tested there, so conflicts were solved before they reached main.
+
+To catch what a quick test misses, I added a GitHub Actions workflow ([itch.yml](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml)). This workflow imports the project every time, [loads every script](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L49-L75) and fails if any has an error, then exports the web build. On every push to main it also [uploads the build to itch.io](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L100-L108) labeled with the commit hash, so the playable build always matches main without anyone exporting by hand. Godot's `--check-only` flag looked like the simpler way to check scripts, but it doesn't load autoloads like GameState and reports false errors, so the check loads each script inside the full project instead.
 
