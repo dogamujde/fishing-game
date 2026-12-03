@@ -1,7 +1,6 @@
-
 class_name BossFish
 extends FightFish
-## Enhanced underwater boss with three attacks and animated visual effects.
+## Enhanced underwater boss with randomized close-range attacks.
 
 var enraged := false
 var attack_kind := "charge"
@@ -25,17 +24,22 @@ const SPLASH_SPEED := 210.0
 
 const CHARGE_DURATION := 0.75
 
+# Prevents the boss from repeating the same attack constantly.
+var last_attack_kind := ""
+
 
 func setup(fish_type: FishType, area: Rect2) -> void:
-	# The boss script is assigned dynamically, so initialize the sprite manually.
+
 	sprite = get_node("Sprite2D") as Sprite2D
 
 	super.setup(fish_type, area)
 
-	max_hp = 15
+	# Slightly increased boss health.
+	max_hp = 18
 	hp = max_hp
 
-	attack_every = 2.5
+	# Boss attack timing.
+	attack_every = 2.2
 	windup_time = 0.8
 	charge_speed = 210.0
 	attack_timer = attack_every + 1.0
@@ -55,9 +59,10 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 # --------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	anim_time += delta
 
-	# Idle floating animation.
+	anim_time += delta
+	style_time += delta
+
 	sprite.position.y = round(sin(anim_time * 8.0))
 
 	if hp <= 0:
@@ -84,25 +89,30 @@ func _physics_process(delta: float) -> void:
 			_swim(delta)
 
 		State.WINDUP:
+
 			if attack_kind == "charge":
 				_windup()
+
 			else:
+
 				if target:
 					sprite.flip_h = target.global_position.x > global_position.x
 
-				# Boss vibrates while preparing an attack.
 				sprite.position.x = round(sin(state_time * 65.0) * 2.0)
 
 				if state_time >= windup_time:
+
 					if attack_kind == "bubbles":
 						_fire_bubbles()
-					else:
+
+					elif attack_kind == "splash":
 						_start_splash()
 
 		State.CHARGE:
 			_charge()
 
 		State.REST:
+
 			velocity = Vector2.ZERO
 
 			if state_time >= 0.6:
@@ -117,15 +127,14 @@ func _physics_process(delta: float) -> void:
 
 func _swim(delta: float) -> void:
 
-	# This movement is intentionally handled here instead of
-	# using the regular fish special-ability selection.
 	swim_timer -= delta
 
 	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:
 
+		# Keep the boss's swimming targets away from the edges.
 		swim_target.x = randf_range(
-			swim_area.position.x,
-			swim_area.end.x
+			swim_area.position.x + 8.0,
+			swim_area.end.x - 8.0
 		)
 
 		if fish.pattern == FishType.MovePattern.SINK_RISE:
@@ -133,18 +142,19 @@ func _swim(delta: float) -> void:
 			var vertical_phase := sin(style_time * 1.35)
 
 			swim_target.y = lerpf(
-				swim_area.position.y + 8.0,
-				swim_area.end.y - 8.0,
+				swim_area.position.y + 12.0,
+				swim_area.end.y - 12.0,
 				(vertical_phase + 1.0) * 0.5
 			)
 
 		else:
 
 			swim_target.y = randf_range(
-				swim_area.position.y,
-				swim_area.end.y
+				swim_area.position.y + 8.0,
+				swim_area.end.y - 8.0
 			)
 
+		# Reset the destination timer after choosing a new destination.
 		swim_timer = randf_range(
 			swim_pick_min,
 			swim_pick_max
@@ -166,7 +176,6 @@ func _swim(delta: float) -> void:
 	velocity = dir * swim_speed * swim_speed_scale
 	move_and_slide()
 
-	# The boss uses its own attack timer and attack selection.
 	attack_timer -= delta
 
 	if attack_timer <= 0.0 and target:
@@ -180,24 +189,74 @@ func _swim(delta: float) -> void:
 # --------------------------------------------------
 
 func _choose_attack() -> void:
-	var distance := global_position.distance_to(target.global_position)
 
+	var distance := global_position.distance_to(
+		target.global_position
+	)
+
+	var possible_attacks: Array[String] = []
+
+	# Close range: all three attacks are possible.
 	if distance < 68.0:
-		attack_kind = "splash"
-	else:
-		var roll := randi_range(0, 2)
 
-		if roll == 0:
-			attack_kind = "charge"
-		else:
-			attack_kind = "bubbles"
+		possible_attacks = [
+			"splash",
+			"charge",
+			"bubbles"
+		]
 
-	if attack_kind == "charge":
-		warning_text_boss = "CHARGE!"
-	elif attack_kind == "bubbles":
-		warning_text_boss = "BUBBLE BARRAGE!"
+	# Medium range: charge or bubble attacks.
+	elif distance < 145.0:
+
+		possible_attacks = [
+			"charge",
+			"bubbles",
+			"bubbles"
+		]
+
+	# Long range: prioritize bubble attacks.
 	else:
-		warning_text_boss = "MEGA SPLASH!"
+
+		possible_attacks = [
+			"bubbles",
+			"bubbles",
+			"charge"
+		]
+
+	# Enraged boss has more unpredictable attacks.
+	if enraged and distance < 100.0:
+		possible_attacks.append("splash")
+		possible_attacks.append("charge")
+		possible_attacks.append("bubbles")
+
+	# Avoid repeating the exact same attack whenever possible.
+	var available_attacks := possible_attacks.duplicate()
+
+	if available_attacks.size() > 1:
+		available_attacks.erase(last_attack_kind)
+
+	attack_kind = available_attacks[
+		randi_range(0, available_attacks.size() - 1)
+	]
+
+	last_attack_kind = attack_kind
+
+	match attack_kind:
+
+		"charge":
+			warning_text_boss = "CHARGE!"
+
+		"bubbles":
+			warning_text_boss = "BUBBLE BARRAGE!"
+
+		"splash":
+			warning_text_boss = "MEGA SPLASH!"
+
+	# Shorter warning when enraged.
+	if enraged:
+		windup_time = 0.4
+	else:
+		windup_time = 0.8
 
 
 # --------------------------------------------------
@@ -205,9 +264,11 @@ func _choose_attack() -> void:
 # --------------------------------------------------
 
 func _charge() -> void:
+
 	charge_trail_timer -= get_physics_process_delta_time()
 
 	if charge_trail_timer <= 0.0:
+
 		charge_trail_timer = 0.035
 
 		var behind := -charge_dir
@@ -225,21 +286,22 @@ func _charge() -> void:
 	velocity = charge_dir * charge_speed
 	move_and_slide()
 
-	# Check if the boss hits the player or a wall.
 	for i in get_slide_collision_count():
+
 		var hit := get_slide_collision(i).get_collider()
 
 		if hit is Player:
 			hit.take_damage()
 
-		_finish_charge()
-		return
+			_finish_charge()
+			return
 
 	if state_time >= CHARGE_DURATION:
 		_finish_charge()
 
 
 func _finish_charge() -> void:
+
 	_spawn_burst(
 		global_position,
 		22,
@@ -268,15 +330,17 @@ func _finish_charge() -> void:
 # --------------------------------------------------
 
 func _fire_bubbles() -> void:
-	var direction := global_position.direction_to(target.global_position)
+
+	var direction := global_position.direction_to(
+		target.global_position
+	)
 
 	if direction == Vector2.ZERO:
 		direction = Vector2.LEFT
 
-	# Glowing bubbles gather around the boss's mouth.
 	_spawn_burst(
 		global_position,
-		14,
+		20,
 		Color(0.4, 0.85, 1.0),
 		15.0,
 		65.0,
@@ -284,8 +348,17 @@ func _fire_bubbles() -> void:
 		5.0
 	)
 
-	# Fire three bubbles in a spread.
-	for angle in [-0.25, 0.0, 0.25]:
+	# Wider five-bubble spread instead of three.
+	var spread_angles := [
+		-0.55,
+		-0.27,
+		0.0,
+		0.27,
+		0.55
+	]
+
+	for angle in spread_angles:
+
 		var shot_dir := direction.rotated(angle)
 
 		bubbles.append({
@@ -296,31 +369,53 @@ func _fire_bubbles() -> void:
 			"size": randf_range(5.0, 8.0)
 		})
 
+	# Enraged boss fires an additional wave.
+	if enraged:
+
+		for angle in [-0.4, 0.0, 0.4]:
+
+			var shot_dir := direction.rotated(angle)
+
+			bubbles.append({
+				"position": global_position + shot_dir * 24.0,
+				"velocity": shot_dir * BUBBLE_SPEED * 1.2,
+				"life": 3.0,
+				"trail_timer": 0.0,
+				"size": randf_range(6.0, 9.0)
+			})
+
 	_set_state(State.REST)
 
 
 func _update_bubbles(delta: float) -> void:
+
 	for i in range(bubbles.size() - 1, -1, -1):
+
 		var bubble: Dictionary = bubbles[i]
 
 		bubble["position"] += bubble["velocity"] * delta
 		bubble["life"] -= delta
 		bubble["trail_timer"] -= delta
 
-		# Leave a sparkling trail behind each bubble.
 		if bubble["trail_timer"] <= 0.0:
+
 			bubble["trail_timer"] = 0.055
 
 			_spawn_particle(
 				bubble["position"],
-				Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0)),
+				Vector2(
+					randf_range(-12.0, 12.0),
+					randf_range(-12.0, 12.0)
+				),
 				Color(0.65, 0.9, 1.0),
 				0.3,
 				2.0
 			)
 
-		# Damage the player when a bubble connects.
-		if target and bubble["position"].distance_to(target.global_position) <= bubble["size"] + 9.0:
+		if target and bubble["position"].distance_to(
+			target.global_position
+		) <= bubble["size"] + 9.0:
+
 			target.take_damage()
 
 			_spawn_burst(
@@ -346,11 +441,11 @@ func _update_bubbles(delta: float) -> void:
 # --------------------------------------------------
 
 func _start_splash() -> void:
+
 	splash_active = true
 	splash_radius = 8.0
 	splash_hit = false
 
-	# Big explosion of water particles.
 	_spawn_burst(
 		global_position,
 		45,
@@ -371,13 +466,14 @@ func _start_splash() -> void:
 		5.0
 	)
 
-	# Strong earthquake camera effect.
+	# Existing earthquake effect.
 	_shake_camera(11.0)
 
 	_set_state(State.REST)
 
 
 func _update_splash(delta: float) -> void:
+
 	if not splash_active:
 		return
 
@@ -385,11 +481,17 @@ func _update_splash(delta: float) -> void:
 
 	splash_radius += SPLASH_SPEED * delta
 
-	# The main shockwave can damage the player once.
 	if target and not splash_hit:
-		var distance := global_position.distance_to(target.global_position)
 
-		if distance >= old_radius - 10.0 and distance <= splash_radius + 10.0:
+		var distance := global_position.distance_to(
+			target.global_position
+		)
+
+		if (
+			distance >= old_radius - 10.0
+			and distance <= splash_radius + 10.0
+		):
+
 			target.take_damage()
 			splash_hit = true
 
@@ -412,8 +514,10 @@ func _update_splash(delta: float) -> void:
 # --------------------------------------------------
 
 func _shake_camera(strength: float = 11.0) -> void:
+
 	if AccessibilityMenu.reduce_motion:  # the player turned off screen shake in the Esc menu
 		return
+    
 	var camera := get_viewport().get_camera_2d()
 
 	if camera == null:
@@ -428,35 +532,46 @@ func _shake_camera(strength: float = 11.0) -> void:
 	camera_shake_tween_boss.set_trans(Tween.TRANS_SINE)
 	camera_shake_tween_boss.set_ease(Tween.EASE_OUT)
 
-	# Strong shake that gradually becomes weaker.
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset + Vector2(strength, -strength * 0.7), 0.045
+		camera,
+		"offset",
+		original_offset + Vector2(strength, -strength * 0.7),
+		0.045
 	)
 
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset + Vector2(-strength, strength * 0.7), 0.045
+		camera,
+		"offset",
+		original_offset + Vector2(-strength, strength * 0.7),
+		0.045
 	)
 
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset + Vector2(strength * 0.7, strength * 0.4), 0.05
+		camera,
+		"offset",
+		original_offset + Vector2(strength * 0.7, strength * 0.4),
+		0.05
 	)
 
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset + Vector2(-strength * 0.6, -strength * 0.4), 0.05
+		camera,
+		"offset",
+		original_offset + Vector2(-strength * 0.6, -strength * 0.4),
+		0.05
 	)
 
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset + Vector2(strength * 0.35, strength * 0.25), 0.06
+		camera,
+		"offset",
+		original_offset + Vector2(strength * 0.35, strength * 0.25),
+		0.06
 	)
 
 	camera_shake_tween_boss.tween_property(
-		camera, "offset",
-		original_offset, 0.12
+		camera,
+		"offset",
+		original_offset,
+		0.12
 	)
 
 
@@ -471,6 +586,7 @@ func _spawn_particle(
 	lifetime: float,
 	size: float
 ) -> void:
+
 	visual_particles.append({
 		"position": pos,
 		"velocity": vel,
@@ -490,8 +606,13 @@ func _spawn_burst(
 	min_size: float,
 	max_size: float
 ) -> void:
+
 	for i in range(count):
-		var direction := Vector2.from_angle(randf_range(0.0, TAU))
+
+		var direction := Vector2.from_angle(
+			randf_range(0.0, TAU)
+		)
+
 		var speed := randf_range(min_speed, max_speed)
 
 		_spawn_particle(
@@ -504,7 +625,9 @@ func _spawn_burst(
 
 
 func _update_visual_effects(delta: float) -> void:
+
 	for i in range(visual_particles.size() - 1, -1, -1):
+
 		var particle: Dictionary = visual_particles[i]
 
 		particle["position"] += particle["velocity"] * delta
@@ -524,19 +647,19 @@ func _update_visual_effects(delta: float) -> void:
 # --------------------------------------------------
 
 func take_hit(damage: int) -> void:
+
 	super.take_hit(damage)
 
 	hurt_timer = 0.0
 
-	# Activate the second phase below half health.
 	if not enraged and hp * 2 <= max_hp:
+
 		enraged = true
 
 		attack_every *= 0.65
-		windup_time *= 0.7
+		windup_time = 0.4
 		charge_speed *= 1.2
 
-		# Red explosion when the boss becomes enraged.
 		_spawn_burst(
 			global_position,
 			40,
@@ -557,8 +680,10 @@ func take_hit(damage: int) -> void:
 # --------------------------------------------------
 
 func _draw() -> void:
-	# Enraged aura.
+
+	# ENRAGED AURA.
 	if enraged:
+
 		var pulse := 1.0 + sin(anim_time * 12.0) * 0.08
 
 		draw_arc(
@@ -581,23 +706,20 @@ func _draw() -> void:
 			2.0
 		)
 
-	# Boss health bar background.
+	# BOSS HEALTH BAR.
 	draw_rect(
 		Rect2(-25, -37, 50, 7),
 		Color(0.08, 0.05, 0.15)
 	)
 
-	# Boss health.
 	draw_rect(
 		Rect2(-24, -36, 48.0 * float(hp) / float(max_hp), 5),
 		Color(1.0, 0.2, 0.25) if enraged else Color(0.3, 0.85, 1.0)
 	)
 
-	# ------------------------------------------
-	# BOSS ATTACK WARNING
-	# ------------------------------------------
-
+	# ATTACK WARNING.
 	if state == State.WINDUP:
+
 		var pulse := 1.0 + sin(anim_time * 18.0) * 0.15
 
 		draw_circle(
@@ -612,8 +734,6 @@ func _draw() -> void:
 			Color(1.0, 0.75, 0.2)
 		)
 
-		# Same font size, outline thickness, and colors
-		# as the regular fish warning, drawn independently.
 		var font := ThemeDB.fallback_font
 		var warning_pos := Vector2(-50, -59)
 
@@ -638,13 +758,16 @@ func _draw() -> void:
 			Color(1.0, 0.85, 0.25)
 		)
 
-	# ------------------------------------------
-	# THREE EXPANDING SPLASH RINGS
-	# ------------------------------------------
-
+	# THREE EXPANDING SPLASH RINGS.
 	if splash_active:
+
 		for i in range(3):
-			var ring_radius := maxf(splash_radius - float(i) * 17.0, 2.0)
+
+			var ring_radius := maxf(
+				splash_radius - float(i) * 17.0,
+				2.0
+			)
+
 			var alpha := 1.0 - float(i) * 0.22
 
 			draw_arc(
@@ -657,29 +780,24 @@ func _draw() -> void:
 				4.0 - float(i)
 			)
 
-	# ------------------------------------------
-	# BUBBLE PROJECTILES
-	# ------------------------------------------
-
+	# BUBBLE PROJECTILES.
 	for bubble in bubbles:
+
 		var local_pos: Vector2 = bubble["position"] - global_position
 		var size: float = bubble["size"]
 
-		# Outer glow.
 		draw_circle(
 			local_pos,
 			size + 4.0,
 			Color(0.25, 0.75, 1.0, 0.2)
 		)
 
-		# Bubble body.
 		draw_circle(
 			local_pos,
 			size,
 			Color(0.35, 0.8, 1.0, 0.85)
 		)
 
-		# Bright highlight.
 		draw_circle(
 			local_pos + Vector2(-size * 0.3, -size * 0.3),
 			size * 0.28,
@@ -696,15 +814,14 @@ func _draw() -> void:
 			1.5
 		)
 
-	# ------------------------------------------
-	# WATER PARTICLES AND SPLASH DEBRIS
-	# ------------------------------------------
-
+	# WATER PARTICLES.
 	for particle in visual_particles:
+
 		var local_pos: Vector2 = particle["position"] - global_position
 		var life: float = particle["life"]
 		var max_life: float = particle["max_life"]
-		var alpha: float = clampf(life / max_life, 0.0, 1.0)
+
+		var alpha := clampf(life / max_life, 0.0, 1.0)
 
 		var particle_color: Color = particle["color"]
 		particle_color.a *= alpha
@@ -717,11 +834,9 @@ func _draw() -> void:
 			particle_color
 		)
 
-	# ------------------------------------------
-	# CHARGE GLOW
-	# ------------------------------------------
-
+	# CHARGE GLOW.
 	if state == State.CHARGE:
+
 		draw_circle(
 			Vector2.ZERO,
 			25.0,
