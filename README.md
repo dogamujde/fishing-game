@@ -95,4 +95,14 @@ I did utilize Claude as an AI assistant that helped me check the code and preven
 - https://github.com/dogamujde/fishing-game/actions/workflows/itch.yml - Every run of the workflow, including the failed first upload and the re-run.
 - https://github.com/dogamujde/fishing-game/commit/b2380dc556619c2b9d8558360bafe293b3077d17 - My fix for leftover conflict markers, which changed how I tested merges afterward.
 
+### Competency Claim(2): Interaction Loops Mastered
 
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123  
+**Competency:** Interaction Loops  
+**Relevant Game System(s):** XP and levels, the catch and fight loop, and world progression through the gate and level fences  
+
+
+
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
