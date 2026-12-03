@@ -95,6 +95,7 @@ I did utilize Claude as an AI assistant that helped me check the code and preven
 - https://github.com/dogamujde/fishing-game/actions/workflows/itch.yml - Every run of the workflow, including the failed first upload and the re-run.
 - https://github.com/dogamujde/fishing-game/commit/b2380dc556619c2b9d8558360bafe293b3077d17 - My fix for leftover conflict markers, which changed how I tested merges afterward.
 
+
 ### Competency Claim(2): Interaction Loops Mastered
 
 **Name:** Dhruv Sharma  
@@ -102,7 +103,40 @@ I did utilize Claude as an AI assistant that helped me check the code and preven
 **Competency:** Interaction Loops  
 **Relevant Game System(s):** XP and levels, the catch and fight loop, and world progression through the gate and level fences  
 
+#### Claim
 
+I am claiming Mastered in Interaction Loops for designing and building our core loop of fishing, fighting the catch and leveling up to open more of the world, and for tuning when and how that loop rewards the player.
 
+#### Technical Approach
+
+The loop I created crosses over three scenes. This includes the map, the minigame on top of it and a separate fight arena. Changing scenes throws the map away, so everything that has to survive the trip lives in GameState, an autoload. [start_fight](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L36-L59) saves the fish, where the player stood and the catch XP, and finish_fight holds the fight XP. When the map loads again, [main.gd](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/main.gd#L41-L53) puts the player back at the saved spot and pays out the fight XP. Keeping the fight inside the map scene would have avoided saving state, but Doga's arena was already its own scene with its own camera and walls, and a separate scene kept the two systems independent.
+
+Progress in the game runs with. [add_xp](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L33) loops, so one big reward can raise more than one level, and every level up sends `leveled_up`. The gate and the [level fences](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51) listen for that signal instead of checking every frame, and a fence that loads after its level is reached removes itself right away.
+
+#### Development and Iteration
+
+When I first added the fight ([a3c025e](https://github.com/dogamujde/fishing-game/commit/a3c025e1afe4acf33753035c3a233466ce274499)), the catch gave nothing and the only XP came after winning the fight. Playing it, there were too many steps between casting and the first reward. As a result, I [split the reward](https://github.com/dogamujde/fishing-game/commit/789a55db9c006247e66989aca2a19dc029fc5a54) so the catch pays XP right away and the win pays it again. The first reward now comes sooner, the fight is still worth winning, and losing a fight keeps the catch XP. That also keeps the rule from our initial plan that there is no game over and an escaped fish only costs the player time.
+
+Our initial plan had several areas, each unlocked by level along with a stronger rod, and a legendary boss in the final area. Because of time, I scoped it to the starter area plus one new world that holds the boss, and we left rod upgrades out. I made that new world bigger and split it into zones with level fences, so leveling up keeps opening new space instead of ending at the gate ([0c5f16b](https://github.com/dogamujde/fishing-game/commit/0c5f16bb8e191611cb3d224a14b1bdeb25bc8431), [a66cee9](https://github.com/dogamujde/fishing-game/commit/a66cee97b30eea9a9c7b6b1a69727aedc6453ef0), [PR #22](https://github.com/dogamujde/fishing-game/pull/22)).
+
+#### Testing and Evaluation
+
+Throughout this process of developing the game, I checked the pacing against the numbers. Each level needs exactly 100 more XP than the last. Catching a Carp and winning the fight both give 100 XP, so three Carp reach level 3. A Bass gives 200, so two Bass reach level 4, and one Pike's 300 reaches level 5. That is about seven fish to the boss, which is short enough for the festival while still repeating the loop enough to feel like progress. Each area's fish give more XP to match the higher level costs, so each level takes one to three fish instead of more and more.
+
+The edge cases hold up. Losing a fight keeps the catch XP, a level up during a catch shows its message after the catch message, and a fence that loads after its level is reached is already gone. The starter area has nothing left to offer once the gate opens, and progress is not saved between sessions.
+
+#### Your Contribution
+
+Doga built the player, the fishing spots and the gate's level check, Joseph built the minigame, Jason built the result card, and David built the fish behavior. I built the code that connects them into one loop, which covers main.gd's catch and return logic, GameState's XP, levels, fight flow and world tracking, the level fences and the new world map.
+
+For this part, I did use Claude, an AI assistant, to draft the code and help me test specific interactions to make sure everything was working. Splitting the reward and splitting the new world into level-locked zones were my decisions. I painted the new world, placed its fishing spots and fences, made every code change in the Godot editor and tested the loop in the game.
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/commit/a3c025e1afe4acf33753035c3a233466ce274499 - The first fight flow, where XP only came after winning the fight.
+- https://github.com/dogamujde/fishing-game/commit/789a55db9c006247e66989aca2a19dc029fc5a54 - Splitting the reward between the catch and the fight win.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L59 - XP, level ups and the state that carries the loop across scenes.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51 - Fences that open on the level up signal.
+- https://github.com/dogamujde/fishing-game/pull/22 - The new world and its level-locked zones.
 
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
