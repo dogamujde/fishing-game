@@ -1,15 +1,16 @@
 extends CanvasLayer
-## Accessibility menu. Esc opens it, and it lists the controls.
+## Accessibility menu. Esc or the Settings button opens it, and it lists the controls.
 
 const TEXT_COLOR := Color(0.15, 0.15, 0.25)
 const HOVER_COLOR := Color(0.85, 0.92, 1.0)  # light blue behind a key the mouse is over
+const MOVE_ACTIONS := ["move_up", "move_left", "move_down", "move_right"]  # shown together in one row, like W A S D
 const ACTIONS := {  # action name from the Input Map, then the name players see
-	"move_up": "Move up",
-	"move_down": "Move down",
-	"move_left": "Move left",
-	"move_right": "Move right",
 	"interact": "Fish / continue",
+	"action": "Attack",
+	"dodge": "Dodge",
 }
+
+var reduce_motion := false  # other scripts check this before they shake the screen
 
 @onready var panel: PanelContainer = $PanelContainer
 @onready var rows: VBoxContainer = $PanelContainer/VBoxContainer
@@ -17,17 +18,34 @@ const ACTIONS := {  # action name from the Input Map, then the name players see
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # keeps working while the game is paused
+	layer = 20  # draws on top of the HUD and the fight result card
+	var dim := ColorRect.new()  # darkens the screen behind the menu and blocks clicks to it
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.size = Vector2(320, 180)
+	add_child(dim)
+	move_child(dim, 0)  # moves it behind the panel
 	panel.add_theme_stylebox_override("panel", _box_style(Color.WHITE, 2, 8))
 	rows.add_theme_constant_override("separation", 3)
 	rows.add_child(_make_label("Accessibility", 10))
-	for action in ACTIONS:  # one row for each action
-		var row := HBoxContainer.new()
-		var name_label := _make_label(ACTIONS[action], 8)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # pushes the key to the right side
-		row.add_child(name_label)
+	var move_row := _make_row("Move")
+	for action in MOVE_ACTIONS:  # one small key for each direction
+		var key := _make_key_button(action)
+		key.custom_minimum_size = Vector2(16, 0)
+		move_row.add_child(key)
+	rows.add_child(move_row)
+	for action in ACTIONS:  # one row for each of the other actions
+		var row := _make_row(ACTIONS[action])
 		row.add_child(_make_key_button(action))
 		rows.add_child(row)
-	rows.add_child(_make_label("Press Esc to close", 8))
+	var motion_row := _make_row("Reduce motion")
+	var motion_button := _make_button("Off")
+	motion_button.toggle_mode = true  # stays pressed in after you click it, until you click it again
+	motion_button.toggled.connect(_on_reduce_motion_toggled.bind(motion_button))
+	motion_row.add_child(motion_button)
+	rows.add_child(motion_row)
+	var close_button := _make_button("Close (Esc)")
+	close_button.pressed.connect(close)
+	rows.add_child(close_button)
 	panel.size = Vector2(176, 0)  # fixed width, and the height grows to fit the rows
 	panel.position = (Vector2(320, 180) - panel.size) / 2  # center it on the screen
 	hide()
@@ -51,17 +69,29 @@ func _make_label(text: String, font_size: int) -> Label:
 	return label
 
 
-func _make_key_button(action: String) -> Button:  # a white key showing the action's current key
+func _make_row(text: String) -> HBoxContainer:  # a row with a name on the left and room for keys on the right
+	var row := HBoxContainer.new()
+	var name_label := _make_label(text, 8)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # pushes the keys to the right side
+	row.add_child(name_label)
+	return row
+
+
+func _make_button(text: String) -> Button:  # a white button with a dark border
 	var button := Button.new()
-	button.text = _key_name(action)
+	button.text = text
 	button.custom_minimum_size = Vector2(48, 0)
 	button.add_theme_font_size_override("font_size", 8)
 	button.add_theme_stylebox_override("normal", _box_style(Color.WHITE, 1, 2))
 	button.add_theme_stylebox_override("hover", _box_style(HOVER_COLOR, 1, 2))
 	button.add_theme_stylebox_override("pressed", _box_style(HOVER_COLOR, 1, 2))
-	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(color_name, TEXT_COLOR)  # dark text in every state, for contrast
 	return button
+
+
+func _make_key_button(action: String) -> Button:  # a key showing the action's current key
+	return _make_button(_key_name(action))
 
 
 func _key_name(action: String) -> String:  # the first key set for an action, like "W"
@@ -71,14 +101,27 @@ func _key_name(action: String) -> String:  # the first key set for an action, li
 	return "None"
 
 
+func _on_reduce_motion_toggled(is_on: bool, button: Button) -> void:
+	reduce_motion = is_on
+	button.text = "On" if is_on else "Off"
+
+
+func open() -> void:
+	show()
+	get_tree().paused = true
+
+
+func close() -> void:
+	hide()
+	get_tree().paused = false
+
+
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):  # only Esc matters here
 		return
 	if visible:
-		hide()
-		get_tree().paused = false
+		close()
 		get_viewport().set_input_as_handled()
 	elif not get_tree().paused:  # don't open on top of the text box
-		show()
-		get_tree().paused = true
+		open()
 		get_viewport().set_input_as_handled()
