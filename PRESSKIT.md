@@ -37,8 +37,11 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 *To reel in a fish, keep it inside the green bar until the meter fills.*
 <img width="650" height="365" alt="catching" src="https://github.com/user-attachments/assets/baeefccd-cc78-4b2d-bc71-970d4c3137a9" />
 
+
 *Every catch fights back in the arena.*
+
 <img width="645" height="361" alt="fighting" src="https://github.com/user-attachments/assets/b0e52c50-edbe-40ef-9eeb-5300622a2f77" />
+
 
 *The new world opens at level 3, with tougher fish that give more XP.*
 <img width="638" height="361" alt="new_world" src="https://github.com/user-attachments/assets/a44d0ea1-d4d8-41b8-b4e8-40a1a986ad32" />
