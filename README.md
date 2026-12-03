@@ -49,3 +49,16 @@ The game needed its systems connected early, so I also built work that falls und
 
 ### Joint contributions
 The fight was a group effort. Doga built the arena, the dash and the attack hitbox, I built the fight flow and the first fish attacks, Bryan added the hearts, Jason added the animations and result cards, and David built the special moves and the boss attacks. The fishing loop combines Joseph's minigame, Jason's spot markers and my hook-up and XP rewards.
+
+### Competency Claim: Versioning and Team Development Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123  
+**Competency:** Versioning and Team Development  
+**Relevant Game System(s):** Our Git workflow, pull request reviews, and the GitHub Actions build and itch.io deployment  
+
+#### Claim
+
+I am claiming Mastered in Versioning and Team Development for running our team's Git process as Technical Producer. I set up our branch and pull request workflow, reviewed and merged 26 of our 30 pull requests, and built a pipeline that checks every pull request and publishes main to itch.io.
+
+
