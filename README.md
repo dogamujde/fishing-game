@@ -26,7 +26,7 @@ If you used tutorials or other intellectual guidance to create aspects of your p
 
 # Team Member Contributions
 
-## Team Member: Dhruv Sharma
+**## Team Member: Dhruv Sharma
 
 **GitHub Username:** dvsharma123
 
