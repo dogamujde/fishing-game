@@ -14,6 +14,12 @@
 | Play it | https://dhruv123321.itch.io/the-codfather |
 | Source code | https://github.com/dogamujde/fishing-game |
 
+
+## Trailer
+
+Coming soon.
+
+
 ## Description
 
 The Codfather is a cozy 2D fishing adventure where every cast brings the player one step closer to becoming a master angler. Inspired by Fisch on Roblox and How to Fish, the game uses a top-down pixel art style similar to the classic 2D Pokémon games. The player starts as a beginner in a small starter area with a basic rod and access to calm waters full of simple, easy-to-catch fish. Each catch earns experience, and every fish fights back once it lands, so the player battles each catch for even more experience. Leveling up unlocks a new world, and every new area introduces more challenging fish with unique behaviors that demand better timing and patience to reel in and defeat. The core experience is a satisfying loop of exploring, fishing, and fighting, so players always feel themselves progressing from catching small fry to battling the Codfather, a legendary boss fish. The hook is simple. Every fish you catch makes the next, harder catch possible.
