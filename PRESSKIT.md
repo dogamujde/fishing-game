@@ -49,18 +49,11 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 
 ## Team
-
 | Name | Role |
 |---|---|
-
 | Doga Mujde | Movement and Interaction Systems |
-
 | Jason Liang | Technical Artist |
-
 | Joseph Tran | Gameplay Systems Programmer |
-
 | David Prado | AI and Behavior Design |
-
 | Bryan Arredondo | User Interface and Input |
-
 | Dhruv Sharma | Technical Producer |
