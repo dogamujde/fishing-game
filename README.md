@@ -513,12 +513,11 @@ I used AI assistance to help draft and debug portions of the GDScript code. I ma
 
 #### Supporting Evidence
 
-- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Regular fish special attack implementation.
-- [ADD LINK] - Carp bubble shield, Bass double dash, and Pike shockwave behavior.
-- [ADD LINK] - Boss fight implementation and attack patterns. 
-- [ADD LINK] - Boss shield phases and final aggressive phase.
-- [ADD LINK] - Player damage and temporary immunity implementation.
-- [ADD LINK] - Gameplay footage or screenshots showing the regular fish and boss fights.
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Regular fish special attack implementation: Contains the different attack behaviors for regular fish
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Carp bubble shield, Bass double dash, and Pike shockwave behavior: Contains the special attack implementations for all three fish.
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Boss fight implementation and attack patterns: Contains the boss's charge, bubble barrage, splash, and tsunami attacks.
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Boss shield phases and final aggressive phase: Contains the shield phase transitions and boss evolution
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/player.gd - Player damage and temporary immunity implementation: Contains the damage immunity timer and flashing visual feedback
 
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
@@ -571,13 +570,12 @@ I used AI assistance to help draft and debug portions of the GDScript code. I ma
 
 #### Supporting Evidence
 
-- [ADD LINK] - Tutorial implementation and changes based on playtester feedback.
-- [ADD LINK] - Tutorial movement, attack, and dodge sequence.
-- [ADD LINK] - Fish attack warning and wind-up behavior.
-- [ADD LINK] - Boss attack warnings and tsunami safe area.
-- [ADD LINK] - Player damage flash and temporary immunity implementation.
-- [ADD LINK] - Gameplay footage showing the tutorial and combat interactions.
-
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Tutorial implementation and changes based on playtester feedback: Contains the scripted first-fight tutorial and its progression
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Tutorial movement, attack, and dodge sequence: Shows how the tutorial introduces combat through gameplay
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Fish attack warning and wind-up behavior: Contains attack warning messages and preparation periods
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Boss attack warnings and tsunami safe area: Contains attack warnings, the tsunami countdown, and the safe zone
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/player.gd - Player damage flash and temporary immunity implementation: Shows how the player receives visual feedback after taking damage
+ - https://github.com/dogamujde/fishing-game/blob/main/scripts/text_box.gd - Tutorial dialogue system: Contains the text box system used to display instructions.
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
 ### Competency Claim(3): System Interrelations Mastered
@@ -633,11 +631,10 @@ I used AI assistance to help draft and debug portions of the GDScript code. I ma
 
 #### Supporting Evidence
 
-- [ADD LINK] - Regular fish AI and special attack implementation.
-- [ADD LINK] - Boss fight behavior and phase implementation.
-- [ADD LINK] - Boss shield phases and attack transitions.
-- [ADD LINK] - Tsunami attack and safe area implementation.
-- [ADD LINK] - Player health, damage, and temporary immunity implementation.
-- [ADD LINK] - Tutorial changes connecting player controls to fish combat.
-- [ADD LINK] - Gameplay footage showing the boss fight and tutorial working together.
-
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Regular fish AI and special attack implementation: Shows how different enemy behaviors interact with player combat
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Boss fight behavior and phase implementation: Contains the boss AI, attacks, and phase progression
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Boss shield phases and attack transitions: Shows how boss health affects its behavior and attack difficulty
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/boss_fish.gd - Tsunami attack and safe area implementation: Shows how the tsunami connects boss behavior, arena positioning, and player movement
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/player.gd - Player health, damage, and temporary immunity implementation: Shows how enemy attacks interact with player health and damage recovery
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Tutorial changes connecting player controls to fish combat: Shows how the tutorial uses actual enemy behavior to teach combat mechanics
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Combat arena scene: Shows how the player, fish, and combat environment are connected.
