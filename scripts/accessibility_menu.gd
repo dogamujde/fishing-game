@@ -1,13 +1,14 @@
 extends CanvasLayer
 ## Accessibility menu. Esc or the Settings button opens it, and it lists the controls.
 
-const TEXT_COLOR := Color(0.15, 0.15, 0.25)
-const HOVER_COLOR := Color(0.85, 0.92, 1.0)  # light blue behind a key the mouse is over
+const TEXT_COLOR := Color("192B32")
+const HOVER_COLOR := Color("#E8C782")  
 const MOVE_ACTIONS := ["move_up", "move_left", "move_down", "move_right"]  # shown together in one row, like W A S D
 const ACTIONS := {  # action name from the Input Map, then the name players see
 	"interact": "Fish / continue",
 	"action": "Attack",
 	"dodge": "Dodge",
+	"toggle_minimap": "Toggle minimap",
 }
 
 var reduce_motion := false  # other scripts check this before they shake the screen
@@ -24,7 +25,7 @@ func _ready() -> void:
 	dim.size = Vector2(320, 180)
 	add_child(dim)
 	move_child(dim, 0)  # moves it behind the panel
-	panel.add_theme_stylebox_override("panel", _box_style(Color.WHITE, 2, 8))
+	panel.add_theme_stylebox_override("panel", _box_style(Color("#F4E5C2"), 2, 8))
 	rows.add_theme_constant_override("separation", 3)
 	rows.add_child(_make_label("Accessibility", 10))
 	var move_row := _make_row("Move")
@@ -82,7 +83,7 @@ func _make_button(text: String) -> Button:  # a white button with a dark border
 	button.text = text
 	button.custom_minimum_size = Vector2(48, 0)
 	button.add_theme_font_size_override("font_size", 8)
-	button.add_theme_stylebox_override("normal", _box_style(Color.WHITE, 1, 2))
+	button.add_theme_stylebox_override("normal", _box_style(Color("#FFF5DF"), 1, 2))
 	button.add_theme_stylebox_override("hover", _box_style(HOVER_COLOR, 1, 2))
 	button.add_theme_stylebox_override("pressed", _box_style(HOVER_COLOR, 1, 2))
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
