@@ -5,20 +5,25 @@ extends Node2D
 const MAX_HITS: int = 3
 const DEFAULT_FISH := preload("res://Resources/Fish/Carp.tres")
 const BATTLE_RESULT := preload("res://scripts/battle_result.gd")
+const BOSS_INTRO := preload("res://scenes/ui/boss_intro.tscn")
 
 var fight_over: bool = false
+var _boss_intro: BossIntro
+var _intro_camera_tween: Tween
+var _fight_camera_position: Vector2
+var _fight_camera_zoom: Vector2
 
 @onready var player: Player = $Player
 @onready var fish: FightFish = $FightFish
 @onready var ground: TileMapLayer = $Ground
 @onready var hearts: HBoxContainer = $HUD/Hearts
+@onready var camera: Camera2D = $Player/Camera2D
 
 
 func _ready() -> void:
 	var cells := ground.get_used_rect()
 	var tile := Vector2(ground.tile_set.tile_size)
 	var bounds := Rect2(Vector2(cells.position) * tile, Vector2(cells.size) * tile)
-	var camera: Camera2D = player.get_node("Camera2D")
 	camera.limit_left = int(bounds.position.x)
 	camera.limit_top = int(bounds.position.y)
 	camera.limit_right = int(bounds.end.x)
@@ -39,31 +44,75 @@ func _ready() -> void:
 	$HUD/Hearts.update_hearts(MAX_HITS, MAX_HITS)
 
 	if fish_type.is_boss:
-		_play_boss_intro(camera)
+		_play_boss_intro(fish as BossFish)
+	else:
+		_show_fight_tip()
 
+
+func _show_fight_tip() -> void:
 	TextBox.show_tip_once("fight", "Fight! Walk up to the fish and press J to attack. When a ! shows over the fish, it's about to charge, so press Space to dash out of the way.")
 
 
-func _play_boss_intro(camera: Camera2D) -> void:
+func _play_boss_intro(boss: BossFish) -> void:
 	ground.modulate = Color("#b6addb")
 	$Obstacles.modulate = Color("#c3acdb")
 	$HUD.hide()
 	player.can_move = false
-	fish.set_physics_process(false)
-	camera.zoom = Vector2.ONE * 1.35
-	camera.global_position = fish.global_position
+	player.set_physics_process(false)
+	boss.set_physics_process(false)
+	boss.show_health_bar = false
+	boss.queue_redraw()
 
-	var intro := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	intro.tween_property(camera, "position", Vector2.ZERO, 0.65).set_delay(0.3)
-	intro.tween_property(camera, "zoom", Vector2.ONE, 0.65).set_delay(0.3)
-	await intro.finished
+	_boss_intro = BOSS_INTRO.instantiate() as BossIntro
+	_boss_intro.finished.connect(_finish_boss_intro, CONNECT_ONE_SHOT)
+	add_child(_boss_intro)
 
-	if fight_over:
+	AccessibilityMenu.reduce_motion_changed.connect(_on_reduce_motion_changed)
+	if AccessibilityMenu.reduce_motion:
 		return
 
+	_fight_camera_position = camera.position
+	_fight_camera_zoom = camera.zoom
+	camera.zoom = _fight_camera_zoom * 1.35
+	camera.global_position = boss.global_position.lerp(player.global_position, 0.35)
+	_intro_camera_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_intro_camera_tween.tween_property(camera, "position", _fight_camera_position, 1.2).set_delay(BossIntro.LINE_DURATION)
+	_intro_camera_tween.tween_property(camera, "zoom", _fight_camera_zoom, 1.2).set_delay(BossIntro.LINE_DURATION)
+
+
+func _on_reduce_motion_changed(enabled: bool) -> void:
+	if enabled:
+		_restore_fight_camera()
+
+
+func _restore_fight_camera() -> void:
+	if not _intro_camera_tween:
+		return
+	_intro_camera_tween.kill()
+	_intro_camera_tween = null
+	camera.position = _fight_camera_position
+	camera.zoom = _fight_camera_zoom
+	camera.force_update_scroll()
+
+
+func _dismiss_boss_intro() -> void:
+	_boss_intro.hide()
+	_boss_intro.queue_free()
+	_boss_intro = null
+	AccessibilityMenu.reduce_motion_changed.disconnect(_on_reduce_motion_changed)
+	_restore_fight_camera()
+
+
+func _finish_boss_intro() -> void:
+	_dismiss_boss_intro()
 	$HUD.show()
 	player.can_move = true
+	player.set_physics_process(true)
 	fish.set_physics_process(true)
+	var boss := fish as BossFish
+	boss.show_health_bar = true
+	boss.queue_redraw()
+	_show_fight_tip()
 
 
 func _on_player_got_hit(total_hits: int) -> void:
@@ -86,6 +135,8 @@ func _end_fight(won: bool) -> void:
 		return
 
 	fight_over = true
+	if _boss_intro:
+		_dismiss_boss_intro()
 	player.can_move = false
 	player.set_physics_process(false)
 	fish.set_physics_process(false)

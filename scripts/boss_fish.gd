@@ -3,6 +3,7 @@ extends FightFish
 ## Enhanced underwater boss with randomized close-range attacks.
 
 var enraged := false
+var show_health_bar := true
 var attack_kind := "charge"
 var warning_text_boss := ""
 
@@ -707,15 +708,15 @@ func _draw() -> void:
 		)
 
 	# BOSS HEALTH BAR.
-	draw_rect(
-		Rect2(-25, -37, 50, 7),
-		Color(0.08, 0.05, 0.15)
-	)
-
-	draw_rect(
-		Rect2(-24, -36, 48.0 * float(hp) / float(max_hp), 5),
-		Color(1.0, 0.2, 0.25) if enraged else Color(0.3, 0.85, 1.0)
-	)
+	if show_health_bar:
+		draw_rect(
+			Rect2(-25, -37, 50, 7),
+			Color(0.08, 0.05, 0.15)
+		)
+		draw_rect(
+			Rect2(-24, -36, 48.0 * float(hp) / float(max_hp), 5),
+			Color(1.0, 0.2, 0.25) if enraged else Color(0.3, 0.85, 1.0)
+		)
 
 	# ATTACK WARNING.
 	if state == State.WINDUP:

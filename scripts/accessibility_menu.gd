@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Accessibility menu. Esc or the Settings button opens it, and it lists the controls.
 
+signal reduce_motion_changed(enabled: bool)
+
 const TEXT_COLOR := Color(0.15, 0.15, 0.25)
 const HOVER_COLOR := Color(0.85, 0.92, 1.0)  # light blue behind a key the mouse is over
 const MOVE_ACTIONS := ["move_up", "move_left", "move_down", "move_right"]  # shown together in one row, like W A S D
@@ -104,6 +106,7 @@ func _key_name(action: String) -> String:  # the first key set for an action, li
 func _on_reduce_motion_toggled(is_on: bool, button: Button) -> void:
 	reduce_motion = is_on
 	button.text = "On" if is_on else "Off"
+	reduce_motion_changed.emit(is_on)
 
 
 func open() -> void:
