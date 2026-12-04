@@ -57,7 +57,7 @@ ________________________________________________________________________________
 ### Competency Claim(1): Versioning and Team Development Mastered
 
 **Name:** Dhruv Sharma  
-**GitHub Username:** dvsharma123  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
 **Competency:** Versioning and Team Development  
 **Relevant Game System(s):** Our Git workflow, pull request reviews, and the GitHub Actions build and itch.io deployment  
 
@@ -103,7 +103,7 @@ ________________________________________________________________________________
 ### Competency Claim(2): Interaction Loops Mastered
 
 **Name:** Dhruv Sharma  
-**GitHub Username:** dvsharma123  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
 **Competency:** Interaction Loops  
 **Relevant Game System(s):** XP and levels, the catch and fight loop, and world progression through the gate and level fences  
 
@@ -146,7 +146,7 @@ ________________________________________________________________________________
 ### Competency Claim(3): Design Context Mastered
 
 **Name:** Dhruv Sharma  
-**GitHub Username:** dvsharma123  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
 **Competency:** Design Context  
 **Relevant Game System(s):** The accessibility menu and Reduce motion, and the web build on itch.io  
 
@@ -194,7 +194,7 @@ ________________________________________________________________________________
 ### Competency Claim(4): Interaction Design Mastered
 
 **Name:** Dhruv Sharma  
-**GitHub Username:** dvsharma123  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
 **Competency:** Interaction Design  
 **Relevant Game System(s):** Fish attack warnings, tutorial tips and the text box, and level fence feedback  
 
