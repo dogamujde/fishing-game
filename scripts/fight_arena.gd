@@ -12,6 +12,7 @@ var fight_over: bool = false
 @onready var fish: FightFish = $FightFish
 @onready var ground: TileMapLayer = $Ground
 @onready var hearts: HBoxContainer = $HUD/Hearts
+@onready var dodge_meter: ProgressBar = $HUD/DodgeMeter
 
 
 func _ready() -> void:
@@ -40,9 +41,18 @@ func _ready() -> void:
 
 	if fish_type.is_boss:
 		_play_boss_intro(camera)
+	else:
+		TextBox.show_tip_once("fight", "Fight! Walk up to the fish and press J to attack. When a ! shows over the fish, it's about to charge, so press Space to dash out of the way.")
 
-	TextBox.show_tip_once("fight", "Fight! Walk up to the fish and press J to attack. When a ! shows over the fish, it's about to charge, so press Space to dash out of the way.")
+func _process(_delta: float) -> void:
+	var full_cooldown := maxf(player.dodge_time + player.dodge_cooldown, 0.001)
+	dodge_meter.value = 1.0 - clampf(player.cooldown_timer / full_cooldown, 0.0, 1.0)
 
+	var heart_size := hearts.get_combined_minimum_size()
+	dodge_meter.position = (hearts.position + Vector2(
+		(heart_size.x - dodge_meter.size.x) / 2.0,
+		heart_size.y + 1.0
+	)).round()
 
 func _play_boss_intro(camera: Camera2D) -> void:
 	ground.modulate = Color("#b6addb")
@@ -64,6 +74,29 @@ func _play_boss_intro(camera: Camera2D) -> void:
 	$HUD.show()
 	player.can_move = true
 	fish.set_physics_process(true)
+	
+	TextBox.show_tip_once(
+		"codfather_intro",
+		"You've reached the Codfather. Watch for its three signature attacks. Press E to see what’s coming."
+	)
+	TextBox.show_tip_once(
+		"boss_charge",
+		"CHARGE! The Codfather will wind up then rush toward you. Get out of its path! Press E to continue.",
+		preload("res://assets/boss_tutorial/boss_charge_warning.png"),
+		preload("res://assets/boss_tutorial/boss_charge.png")
+	)
+	TextBox.show_tip_once(
+		"boss_bubbles",
+		"BUBBLE BARRAGE! The Codfather fires a spread of bubbles toward you. Watch for extra bubbles when it gets enraged! Press E to continue.",
+		preload("res://assets/boss_tutorial/bubble_barrage_warning.png"),
+		preload("res://assets/boss_tutorial/bubble_barrage_shot.png")
+	)
+	TextBox.show_tip_once(
+		"boss_splash",
+		"MEGA SPLASH! The Codfather sends out a shockwave that expands in a ring. Keep your distance when you see it wind up! Press E to fight.",
+		preload("res://assets/boss_tutorial/mega_splash_warning.png"),
+		preload("res://assets/boss_tutorial/mega_splash_shot.png")
+	)
 
 
 func _on_player_got_hit(total_hits: int) -> void:
@@ -74,7 +107,7 @@ func _on_player_got_hit(total_hits: int) -> void:
 	$HUD/Hearts.update_hearts(hits_left, MAX_HITS)
 
 	if hits_left == 0:
-		_end_fight(false)
+		_end_fight(fish.hp <= 0)
 
 
 func _on_fish_defeated() -> void:
@@ -94,12 +127,17 @@ func _end_fight(won: bool) -> void:
 	$HUD.hide()
 
 	var fight_xp: int = fish.fish.xp if won else 0
+	var boss_victory := won and fish.fish.is_boss
+	print("Fish: ", fish.fish.fish_name, " | Is boss: ", fish.fish.is_boss, " | Won: ", won)
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
 
 	var result := BATTLE_RESULT.new()
 	result.name = "BattleResult"
-	result.setup(won, fish.fish, GameState.catch_xp, fight_xp)
-	result.confirmed.connect(GameState.finish_fight.bind(fight_xp), CONNECT_ONE_SHOT)
+	result.setup(won, fish.fish, GameState.catch_xp, fight_xp, boss_victory)
+	result.confirmed.connect(
+		GameState.finish_fight.bind(fight_xp, boss_victory),
+		CONNECT_ONE_SHOT
+	)
 	layer.add_child(result)

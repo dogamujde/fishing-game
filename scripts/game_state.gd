@@ -17,6 +17,8 @@ var current_map: String = MAP_SCENE  # the world the player is in, so fights sen
 var catch_xp: int = 0
 var _pending_fight_xp: int = 0
 
+var minimap_visible: bool = true
+
 
 func get_xp_needed() -> int:  # how much XP the current level needs
 	return XP_PER_LEVEL * level
@@ -41,9 +43,17 @@ func start_fight(fish: FishType, player_position: Vector2, earned_catch_xp: int 
 	get_tree().change_scene_to_file.call_deferred(FIGHT_SCENE)  # deferred so it happens after this frame
 
 
-func finish_fight(fight_xp: int) -> void:
+func finish_fight(fight_xp: int, return_to_title: bool = false) -> void:
 	_pending_fight_xp = fight_xp
 	catch_xp = 0
+
+	if return_to_title:
+		fight_fish = null
+		return_position = null
+		current_map = MAP_SCENE
+		get_tree().change_scene_to_file.call_deferred("res://scenes/ui/title_screen.tscn")
+		return
+
 	get_tree().change_scene_to_file.call_deferred(current_map)
 
 
