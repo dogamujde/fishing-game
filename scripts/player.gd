@@ -13,6 +13,17 @@ extends CharacterBody2D
 @export var attack_damage: int = 1
 @export var attack_cooldown: float = 0.3
 
+# after getting hit you cant be hit again for a bit, so two fish attacks in a row dont eat 2 hearts
+@export var hit_grace_time: float = 0.6
+var grace_timer: float = 0.0
+
+# tiny freeze when a hit lands so it feels like it connected
+@export var hitstop_on_hit: float = 0.05
+@export var hitstop_on_hurt: float = 0.08
+
+# remember a dodge press for a moment so pressing a bit early still works
+@export var dodge_buffer_time: float = 0.12
+var dodge_buffer: float = 0.0
 
 # joseph can use hits_taken for the no hit bonus
 signal got_hit(total_hits: int)
@@ -81,6 +92,19 @@ func stop_fishing_animation() -> void:
 func _physics_process(delta: float) -> void:
 	cooldown_timer = maxf(cooldown_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
+	dodge_buffer = maxf(dodge_buffer - delta, 0.0)
+	# catch the press up here, before the early returns, so presses during a dodge arent lost
+	if dodge_enabled and Input.is_action_just_pressed("dodge"):
+		dodge_buffer = dodge_buffer_time
+	if grace_timer > 0.0:
+		grace_timer -= delta
+		# short red flash first so you notice the hit, then blink till grace is over
+		var flashing := grace_timer > hit_grace_time - 0.15
+		modulate = Color(1, 0.3, 0.3) if flashing else Color.WHITE
+		if not flashing and int(grace_timer * 15) % 2 == 0:
+			modulate.a = 0.3
+		if grace_timer <= 0.0:
+			modulate = Color.WHITE
 	if not can_move:
 		_end_dodge()
 		velocity = Vector2.ZERO
@@ -99,7 +123,11 @@ func _physics_process(delta: float) -> void:
 		facing = input_dir
 	# keep the hitbox in front of the player
 	attack_hitbox.position = facing * 20.0
-	if dodge_enabled and Input.is_action_just_pressed("dodge") and cooldown_timer <= 0.0:
+	if dodge_enabled and dodge_buffer > 0.0 and cooldown_timer <= 0.0:
+		dodge_buffer = 0.0
+		# if the press wasnt this frame, the buffer saved it
+		if not Input.is_action_just_pressed("dodge"):
+			print("buffered dodge, press came early but still counted")
 		_start_dodge()
 		return
 	if attack_enabled and Input.is_action_just_pressed("action") and attack_timer <= 0.0:
@@ -155,6 +183,9 @@ func _attack() -> void:
 	for body in attack_hitbox.get_overlapping_bodies():
 		if body != self and body.has_method("take_hit"):
 			body.take_hit(attack_damage)
+			# no hitstop when the fish blocks, so a blocked hit doesnt feel like it landed
+			if body.get("guard_active") != true:
+				_hitstop(hitstop_on_hit)
 
 
 func _play_combat_animation(action: String, playback_speed: float = 1.0) -> void:
@@ -180,10 +211,19 @@ func _stop_combat_animation() -> void:
 
 # davids fish calls this when it hits the player
 func take_damage() -> void:
-	# dodging means the fish missed
-	if is_invincible:
+	# dodging or still blinking from the last hit means the fish missed
+	if is_invincible or grace_timer > 0.0:
 		print("dodged!")
 		return
 	hits_taken += 1
+	grace_timer = hit_grace_time
+	_hitstop(hitstop_on_hurt)
 	print("player got hit, total hits: ", hits_taken)
 	got_hit.emit(hits_taken)
+	
+
+func _hitstop(duration: float) -> void:
+	# slow the whole game way down for a moment
+	Engine.time_scale = 0.05
+	# timer ignores time scale, and resets through Engine so it still works if the player gets freed when the fight ends
+	get_tree().create_timer(duration, true, false, true).timeout.connect(Engine.set.bind("time_scale", 1.0))
