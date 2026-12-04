@@ -13,6 +13,9 @@ extends CharacterBody2D
 @export var attack_damage: int = 1
 @export var attack_cooldown: float = 0.3
 
+# after getting hit you cant be hit again for a bit, so two fish attacks in a row dont eat 2 hearts
+@export var hit_grace_time: float = 0.6
+var grace_timer: float = 0.0
 
 # joseph can use hits_taken for the no hit bonus
 signal got_hit(total_hits: int)
@@ -81,6 +84,15 @@ func stop_fishing_animation() -> void:
 func _physics_process(delta: float) -> void:
 	cooldown_timer = maxf(cooldown_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
+	if grace_timer > 0.0:
+		grace_timer -= delta
+		# short red flash first so you notice the hit, then blink till grace is over
+		var flashing := grace_timer > hit_grace_time - 0.15
+		modulate = Color(1, 0.3, 0.3) if flashing else Color.WHITE
+		if not flashing and int(grace_timer * 15) % 2 == 0:
+			modulate.a = 0.3
+		if grace_timer <= 0.0:
+			modulate = Color.WHITE
 	if not can_move:
 		_end_dodge()
 		velocity = Vector2.ZERO
@@ -180,10 +192,11 @@ func _stop_combat_animation() -> void:
 
 # davids fish calls this when it hits the player
 func take_damage() -> void:
-	# dodging means the fish missed
-	if is_invincible:
+	# dodging or still blinking from the last hit means the fish missed
+	if is_invincible or grace_timer > 0.0:
 		print("dodged!")
 		return
 	hits_taken += 1
+	grace_timer = hit_grace_time
 	print("player got hit, total hits: ", hits_taken)
 	got_hit.emit(hits_taken)
