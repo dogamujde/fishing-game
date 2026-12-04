@@ -15,6 +15,18 @@ extends CharacterBody2D
 @export var damage_immunity_time: float = 1.2
 @export var immunity_flash_speed: float = 0.08
 
+# Extra grace period after getting hit.
+@export var hit_grace_time: float = 0.6
+var grace_timer: float = 0.0
+
+# Hitstop effects.
+@export var hitstop_on_hit: float = 0.05
+@export var hitstop_on_hurt: float = 0.08
+
+# Remember a dodge press briefly.
+@export var dodge_buffer_time: float = 0.12
+var dodge_buffer: float = 0.0
+
 signal got_hit(total_hits: int)
 signal movement_tutorial_completed
 signal tutorial_attack_performed
@@ -66,6 +78,9 @@ var immunity_visible: bool = true
 @onready var attack_hitbox: Area2D = $AttackHitbox
 @onready var fishing_sprite: AnimatedSprite2D = $FishingSprite
 @onready var combat_sprite: AnimatedSprite2D = $CombatSprite
+@onready var sfx_attack: AudioStreamPlayer = $SFXAttack
+@onready var sfx_dash: AudioStreamPlayer = $SFXDash
+@onready var sfx_hurt: AudioStreamPlayer = $SFXHurt
 
 var fishing_direction: String
 
@@ -120,7 +135,18 @@ func _physics_process(delta: float) -> void:
 	cooldown_timer = maxf(cooldown_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
 
+	# Update temporary damage immunity.
 	_update_damage_immunity(delta)
+
+	# Update the extra hit grace period.
+	if grace_timer > 0.0:
+		grace_timer = maxf(grace_timer - delta, 0.0)
+
+	# Save dodge presses before early returns.
+	dodge_buffer = maxf(dodge_buffer - delta, 0.0)
+
+	if dodge_enabled and Input.is_action_just_pressed("dodge"):
+		dodge_buffer = dodge_buffer_time
 
 	if not can_move:
 		_end_dodge()
@@ -153,16 +179,25 @@ func _physics_process(delta: float) -> void:
 
 	attack_hitbox.position = facing * 20.0
 
+	# Respect tutorial restrictions on dodging.
 	var can_dash_for_tutorial := (
 		fight_tutorial_stage != 1
 		and fight_tutorial_stage != 2
 	)
 
-	if tutorial_movement_complete and dodge_enabled and can_dash_for_tutorial:
-		if Input.is_action_just_pressed("dodge") and cooldown_timer <= 0.0:
-			_start_dodge()
-			return
+	# Dodge using the buffered input.
+	if (
+		tutorial_movement_complete
+		and dodge_enabled
+		and can_dash_for_tutorial
+		and dodge_buffer > 0.0
+		and cooldown_timer <= 0.0
+	):
+		dodge_buffer = 0.0
+		_start_dodge()
+		return
 
+	# Attack.
 	if tutorial_movement_complete and attack_enabled:
 		if Input.is_action_just_pressed("action") and attack_timer <= 0.0:
 			_attack()
@@ -255,6 +290,8 @@ func _start_dodge() -> void:
 
 	modulate.a = 0.5
 
+	sfx_dash.play()
+
 	_play_combat_animation(
 		"dodge",
 		0.15 / maxf(dodge_time, 0.001)
@@ -286,12 +323,17 @@ func _attack() -> void:
 	attack_timer = attack_cooldown
 
 	_play_combat_animation("attack")
+	sfx_attack.play()
 
 	print("attack")
 
 	for body in attack_hitbox.get_overlapping_bodies():
 		if body != self and body.has_method("take_hit"):
 			body.take_hit(attack_damage)
+
+			# No hitstop when the fish blocks the attack.
+			if body.get("guard_active") != true:
+				_hitstop(hitstop_on_hit)
 
 	if fight_tutorial_stage == 1:
 		fight_tutorial_stage = 2
@@ -323,20 +365,42 @@ func _stop_combat_animation() -> void:
 
 
 func take_damage() -> void:
-	# Ignore any hit during dodge or the temporary immunity period.
-	if is_invincible or damage_immunity_timer > 0.0:
+	# Ignore hits during dodge or either temporary immunity period.
+	if (
+		is_invincible
+		or damage_immunity_timer > 0.0
+		or grace_timer > 0.0
+	):
 		print("Damage ignored: player is invulnerable.")
 		return
 
 	hits_taken += 1
 
-	# Start the temporary immunity period.
+	# Start temporary immunity.
 	damage_immunity_timer = damage_immunity_time
+	grace_timer = hit_grace_time
+
 	immunity_flash_timer = 0.0
 	immunity_visible = true
 	is_invincible = true
 	modulate.a = 1.0
 
+	sfx_hurt.play()
+	_hitstop(hitstop_on_hurt)
+
 	print("player got hit, total hits: ", hits_taken)
 
 	got_hit.emit(hits_taken)
+
+
+func _hitstop(duration: float) -> void:
+	# Slow the whole game way down for a moment.
+	Engine.time_scale = 0.05
+
+	# Timer ignores time scale and resets through Engine.
+	get_tree().create_timer(
+		duration,
+		true,
+		false,
+		true
+	).timeout.connect(Engine.set.bind("time_scale", 1.0))

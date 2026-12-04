@@ -1,21 +1,437 @@
-# fishing-game
-ECS 179 team project
+# The Codfather
 
-## Changes in this round
+## Summary
 
-### Game mechanics
-- **Fishing spots have states.** Each spot's marker shows what you can do there:
-  - Player far away: a floating `!` bubble.
-  - Player inside the spot's area (48 px radius): the bubble switches to an animated fish. Only now can you press E to fish.
-  - After pressing E: the bubble shows an animated `...` while fishing. Pressing E again does nothing until fishing ends.
-  - Fishing ends: the marker disappears and the spot can't be fished.
-- **Spots respawn after 5 seconds.** A used spot comes back 5 s after fishing ends, showing the fish if the player is still standing there and the `!` otherwise. The timer pauses while the text box is open. Set it per spot with `respawn_time`.
-- **XP is given when fishing ends, not on the E press.** Each catch shows "You caught a fish! +40 XP" in the text box, followed by the level-up message if the catch levels you up. XP per catch is `FISH_XP` in `scripts/main.gd` (currently 40, so the first level-up comes on the 3rd catch).
-- **Placeholder fishing length.** Until Joseph's minigame is hooked up, `main.gd` waits 2 s and then calls `spot.finish_fishing()`. When the minigame is ready, call `finish_fishing()` when it ends and remove the wait.
+The Codfather is a cozy 2D fishing adventure where every cast brings the player one step closer to becoming a master angler. Inspired by Fisch on Roblox and How to Fish, the game uses a top-down pixel art style similar to the classic 2D Pokémon games. The player starts as a beginner in a small starter area with a basic rod and access to calm waters full of simple, easy-to-catch fish. Each catch earns experience, and every fish fights back once it lands, so the player battles each catch for even more experience. Leveling up unlocks a new world, and every new area introduces more challenging fish with unique behaviors that demand better timing and patience to reel in and defeat. The core experience is a satisfying loop of exploring, fishing, and fighting, so players always feel themselves progressing from catching small fry to battling the Codfather, a legendary boss fish. The hook is simple. Every fish you catch makes the next, harder catch possible.
 
-### UI
-- **XP bar** (`scripts/xp_bar.gd`, added to `main.tscn`): a 64 x 6 px green bar in the top-left corner with `Lv N  xp/needed` next to it. The bar's maximum is the XP needed for the current level, and it updates on `GameState.xp_changed`.
+## Project Resources
 
-### Art
-- **Player sprite** (`assets/sprites/player.png`): a 16 x 16 fisherman with a walk animation, saved as a 3 x 3 sheet. The rows are facing down, up and side (left uses the side frames flipped), and the columns are idle, step A and step B. `player.gd` picks the facing from the movement direction, plays idle, A, idle, B at `walk_fps` (default 8), bobs the sprite up 1 px on step frames, and returns to the idle frame when stopped or when `can_move` is false.
-- **Fishing marker** (`assets/sprites/fishing_spot_marker.png`): a 6-frame strip with `!`, two fish frames and three dot frames. It bobs up and down; `bob_height`, `bob_speed` and `frame_fps` are exported on `FishingSpot`.
+[Web-playable version of our game](https://dhruv123321.itch.io/the-codfather)  
+
+[Trailer](https://youtube.com)  
+
+[Press Kit](https://github.com/dogamujde/fishing-game/blob/main/PRESSKIT.md)
+
+[Proposal](https://docs.google.com/document/d/1Vo3jfIn40iUUgzy_OdEoX_dRGTt4u87O5IIyiQ03Peo/edit?tab=t.0#heading=h.m7k4pgdsz19u)
+
+## Gameplay Explanation ##
+
+**In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
+
+
+**Add it here if you did work that should be factored into your grade but does not fit easily into the proscribed roles! Please include links to resources and descriptions of game-related material that does not fit into roles here.**
+
+# External Code, Ideas, and Structure #
+
+If your project contains code that: 1) your team did not write, and 2) does not fit cleanly into a role, please document it in this section. Please include the author of the code, where to find the code, and note which scripts, folders, or other files that comprise the external contribution. Additionally, include the license for the external code that permits you to use it. You do not need to include the license for code provided by the instruction team.
+
+If you used tutorials or other intellectual guidance to create aspects of your project, include reference to that information as well.
+
+# Team Member Contributions
+
+## Team Member: Dhruv Sharma
+
+**GitHub Username:** dvsharma123
+
+### Main Role
+
+**Technical Producer.** I coordinated the group's process and tools. I established the branch and pull request process, assigned task lists and deadlines via Discord, reviewed and merged 26 of our 30 pull requests, and fixed our merge conflicts. I created the GitHub Actions workflow that tests every pull request and pushes main to itch.io, and I made the itch.io page, the festival slide, and this README. As a part of our plan, I identified "knowing when to stop" as the greatest risk in terms of adding more complexity to the project, and therefore limited the scope of the game to just one new world with the boss.
+
+### Sub-Role
+
+**Accessibility Engineering.** I built the accessibility menu that lists every control ([f93c5b2](https://github.com/dogamujde/fishing-game/commit/f93c5b24448efdb755a57098a2256acfbe7cf89e)). It opens with Esc or the title screen's Settings button and has a Close button for mouse players ([PR #29](https://github.com/dogamujde/fishing-game/pull/29)). I also added Reduce motion, which turns off every screen shake in the game, along with attack warnings that don't rely on color and tutorial tips that pause the game while they're open.
+
+### Contributions outside of roles
+The game needed its systems connected early, so I also built work that falls under other roles.
+
+- **Worlds.** I set the 320 × 180 resolution with integer scaling ([893a53e](https://github.com/dogamujde/fishing-game/commit/893a53e82cee7c517e958416c04a8f2613ffbed7)), built the starter area and its fishing spots ([a419b20](https://github.com/dogamujde/fishing-game/commit/a419b20398855c105e62bf998d567e187161588c)), and painted the new world ([adc0e39](https://github.com/dogamujde/fishing-game/commit/adc0e396cf26e28a0e04c8840deed60561a65528)).
+- **XP and the core loop.** I built the XP and level system ([574c85c](https://github.com/dogamujde/fishing-game/commit/574c85cc746bd208c4766141e9ec4ec5a20e7b39)) and the flow from a catch into a fight and back to the map ([a3c025e](https://github.com/dogamujde/fishing-game/commit/a3c025e1afe4acf33753035c3a233466ce274499)).
+- **Progression.** I made Doga's gate move the player between worlds ([0c5f16b](https://github.com/dogamujde/fishing-game/commit/0c5f16bb8e191611cb3d224a14b1bdeb25bc8431)) and added the level 4 and 5 fences ([a66cee9](https://github.com/dogamujde/fishing-game/commit/a66cee97b30eea9a9c7b6b1a69727aedc6453ef0)).
+- **Fish and boss.** I built the first fish attacks ([b4c342f](https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37)) and the BossFish class that David's boss builds on ([7f9c6f6](https://github.com/dogamujde/fishing-game/commit/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9)).
+- **Text box.** I built the Pokémon-style text box and its message queue ([6456890](https://github.com/dogamujde/fishing-game/commit/6456890809604841f3732b79be1970458e1746fd)).
+
+### Joint contributions
+The fight was a group effort. Doga built the arena, the dash and the attack hitbox, I built the fight flow and the first fish attacks, Bryan added the hearts, Jason added the animations and result cards, and David built the special moves and the boss attacks. The fishing loop combines Joseph's minigame, Jason's spot markers and my hook-up and XP rewards.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(1): Versioning and Team Development Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Versioning and Team Development  
+**Relevant Game System(s):** Our Git workflow, pull request reviews, and the GitHub Actions build and itch.io deployment  
+
+#### Claim
+
+I am claiming Mastered in Versioning and Team Development for running our team's Git process as Technical Producer. I set up our branch and pull request workflow, reviewed and merged 26 of our 30 pull requests, and built a pipeline that checks every pull request and publishes main to itch.io.
+
+#### Technical Approach
+
+Godot saves scenes and resources as text, so Git can merge them without any warning even when a merge quietly overwrites someone's work, and one broken script stops the whole game. Features went on their own branches named after their owners and reached main through pull requests that were tested in Godot first. When a branch fell behind, I merged main into it and tested there, so conflicts were solved before they reached main.
+
+To catch what a quick test misses, I added a GitHub Actions workflow ([itch.yml](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml)). This workflow imports the project every time, [loads every script](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L49-L75) and fails if any has an error, then exports the web build. On every push to main it also [uploads the build to itch.io](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L100-L108) labeled with the commit hash, so the playable build always matches main without anyone exporting by hand. Godot's `--check-only` flag looked like the simpler way to check scripts, but it doesn't load autoloads like GameState and reports false errors, so the check loads each script inside the full project instead.
+
+#### Development and Iteration
+
+A early merge of Doga's combat environment introduced conflict indicators into a scene and thus rendered the project non-functional; I addressed this issue in [PR #14](https://github.com/dogamujde/fishing-game/pull/14). After that, I tested merged branches in Godot before opening their pull requests. When my fish attacks conflicted with Bryan's hearts, I [merged main into my branch](https://github.com/dogamujde/fishing-game/commit/af90d7c1e9fe8051985e7a32796bd0d18834f696) and kept both before [PR #21](https://github.com/dogamujde/fishing-game/pull/21).
+
+The largest problem occurred with Joseph’s minigame branch, in that when merging main, he maintained his own copies of “Bass.tres” and “Boss.tres,” and thus, merging this branch would replace Jason’s files, delete the art from both the bass and boss, and rename the boss “bass.” His second commit would delete both files, rendering the new world to no longer work. I made a fix branch from his work, [restored both files from main](https://github.com/dogamujde/fishing-game/commit/513414d76e3c24238c48a42ede6d874100b0f581), and merged it as [PR #28](https://github.com/dogamujde/fishing-game/pull/28), keeping his commits and his golden bubble. This mattered again in David's [PR #31](https://github.com/dogamujde/fishing-game/pull/31), which reads the `allowed_areas` field in those same files to decide which fish are new world fish.
+
+The pipeline's first run on main failed at the upload step. The log showed that itch.io needed a verified email, so I verified it and re-ran the job.
+
+#### Testing and Evaluation
+
+Before merging PR #28, I confirmed its file list no longer touched `Resources/Fish`, and after merging, the new world loaded with the Bass and boss art intact. The workflow now runs on every pull request, including David's PR #31, and each push to main updates our itch.io page with that commit's hash, so we can always see which build is live.
+
+One gap remains. Branch protection is off, so a failing check doesn't block a merge, and authors can merge their own pull requests without review. That has happened with mine and with David's, and only the repository owner can turn protection on.
+
+#### Your Contribution
+
+Teammates wrote the code on their own branches. I ran the process, reviewed and merged pull requests, resolved conflicts, made the PR #28 fix branch, and set up the workflow, the itch.io page and its API key secret.
+
+I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process. It also helped facilitate the creation of the itch.io workflow.
+
+
+#### Supporting Evidence
+- https://github.com/dogamujde/fishing-game/pull/28 - The fix branch for Joseph's work, whose file list shows no changes to the fish files.
+- https://github.com/dogamujde/fishing-game/commit/513414d76e3c24238c48a42ede6d874100b0f581 - The commit that restored Bass.tres and Boss.tres from main.
+- https://github.com/dogamujde/fishing-game/pull/30 - The pull request that added the build and deploy workflow.
+- https://github.com/dogamujde/fishing-game/actions/workflows/itch.yml - Every run of the workflow, including the failed first upload and the re-run.
+- https://github.com/dogamujde/fishing-game/commit/b2380dc556619c2b9d8558360bafe293b3077d17 - My fix for leftover conflict markers, which changed how I tested merges afterward.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(2): Interaction Loops Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Interaction Loops  
+**Relevant Game System(s):** XP and levels, the catch and fight loop, and world progression through the gate and level fences  
+
+#### Claim
+
+I am claiming Mastered in Interaction Loops for designing and building our core loop of fishing, fighting the catch and leveling up to open more of the world, and for tuning when and how that loop rewards the player.
+
+#### Technical Approach
+
+The loop I created crosses over three scenes. This includes the map, the minigame on top of it and a separate fight arena. Changing scenes throws the map away, so everything that has to survive the trip lives in GameState, an autoload. [start_fight](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L36-L59) saves the fish, where the player stood and the catch XP, and finish_fight holds the fight XP. When the map loads again, [main.gd](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/main.gd#L41-L53) puts the player back at the saved spot and pays out the fight XP. Keeping the fight inside the map scene would have avoided saving state, but Doga's arena was already its own scene with its own camera and walls, and a separate scene kept the two systems independent.
+
+Progress in the game runs on signals. [add_xp](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L33) loops, so one big reward can raise more than one level, and every level up sends `leveled_up`. The gate and the [level fences](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51) listen for that signal instead of checking every frame, and a fence that loads after its level is reached removes itself right away.
+
+#### Development and Iteration
+
+When I first added the fight ([a3c025e](https://github.com/dogamujde/fishing-game/commit/a3c025e1afe4acf33753035c3a233466ce274499)), the catch gave nothing and the only XP came after winning the fight. Playing it, there were too many steps between casting and the first reward. As a result, I [split the reward](https://github.com/dogamujde/fishing-game/commit/789a55db9c006247e66989aca2a19dc029fc5a54) so the catch pays XP right away and the win pays it again. The first reward now comes sooner, the fight is still worth winning, and losing a fight keeps the catch XP. That also keeps the rule from our initial plan that there is no game over and an escaped fish only costs the player time.
+
+Our initial plan had several areas, each unlocked by level along with a stronger rod, and a legendary boss in the final area. Because of time, I scoped it to the starter area plus one new world that holds the boss, and we left rod upgrades out. I made that new world bigger and split it into zones with level fences, so leveling up keeps opening new space instead of ending at the gate ([0c5f16b](https://github.com/dogamujde/fishing-game/commit/0c5f16bb8e191611cb3d224a14b1bdeb25bc8431), [a66cee9](https://github.com/dogamujde/fishing-game/commit/a66cee97b30eea9a9c7b6b1a69727aedc6453ef0), [PR #22](https://github.com/dogamujde/fishing-game/pull/22)).
+
+#### Testing and Evaluation
+
+Throughout this process of developing the game, I checked the pacing against the numbers. Each level needs exactly 100 more XP than the last. Catching a Carp and winning the fight both give 50 XP, so three Carp reach level 3. A Bass gives 200, so two Bass reach level 4, and one Pike's 300 reaches level 5. That is about seven fish to the boss, which is short enough for the festival while still repeating the loop enough to feel like progress. Each area's fish give more XP to match the higher level costs, so each level takes one to three fish instead of more and more.
+
+The edge cases hold up. Losing a fight keeps the catch XP, a level up during a catch shows its message after the catch message, and a fence that loads after its level is reached is already gone. The starter area has nothing left to offer once the gate opens, and progress is not saved between sessions. I also made sure to test each step of the loop in Godot as I built it.
+
+#### Your Contribution
+
+Doga built the player, the fishing spots and the gate's level check, Joseph built the minigame, Jason built the result card, and David built the fish behavior. I built the code that connects them into one loop, which covers main.gd's catch and return logic, GameState's XP, levels, fight flow and world tracking, the level fences and the new world map.
+
+For this part, I did use Claude, an AI assistant, to draft the code and help me test specific interactions to make sure everything was working. Splitting the reward and splitting the new world into level-locked zones were my decisions. I painted the new world, placed its fishing spots and fences, made every code change in the Godot editor and tested the loop in the game.
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/commit/a3c025e1afe4acf33753035c3a233466ce274499 - The first fight flow, where XP only came after winning the fight.
+- https://github.com/dogamujde/fishing-game/commit/789a55db9c006247e66989aca2a19dc029fc5a54 - Splitting the reward between the catch and the fight win.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/game_state.gd#L21-L59 - XP, level ups and the state that carries the loop across scenes.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L13-L51 - Fences that open on the level up signal.
+- https://github.com/dogamujde/fishing-game/pull/22 - The new world and its level-locked zones.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(3): Design Context Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Design Context  
+**Relevant Game System(s):** The accessibility menu and Reduce motion, and the web build on itch.io  
+
+#### Claim
+
+I am claiming Mastered in Design Context for placing our accessibility and platform decisions in the context of who plays our game, what kind of game it is and where it is played. In my Accessibility Engineering sub-role, I added a Reduce motion setting based on published accessibility guidelines, made our settings reachable before play starts, and shaped the web build for a browser demo on a laptop.
+
+#### Technical Approach
+
+Our fights and minigame shake the screen for impact, but camera shake can make motion-sensitive players feel sick. Our proposal describes a cozy fishing game with fights like How to Fish, so the shake lands in a genre that many people play to relax. The [Xbox Accessibility Guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117) recommend avoiding camera shake or giving players an option to turn it off. After learning about this, I added Reduce motion as a single setting on the AccessibilityMenu autoload, and each of the three shake functions checks it first. Joseph wrote the minigame's shake, and David wrote the ones in the fish and boss fights. The check is two lines at the top of each function, so it didn't require restructuring my teammates' code, and one setting covers the whole game. The shake only adds impact, so turning it off doesn't hide anything the player needs.
+
+The festival setting also shaped the menu. Players walking up to a laptop won't read instructions first, so the menu lists every control, including attack and dodge. I also made the title screen's Settings button open the same menu, so a player can turn on Reduce motion before their first fight instead of discovering the shake partway through.
+
+The game is played in a browser from our itch.io page. Our proposal calls for top-down pixel art similar to the classic 2D Pokémon games, and pixel art only looks even when each game pixel covers a whole number of screen pixels. The game uses a 320 × 180 base resolution with integer scaling, and the itch.io embed is 1280 × 720, exactly four times larger, so the art stays sharp on a laptop or a projector. The build uses Godot's single-threaded web export. [Godot's documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) explains that threaded web builds need special server headers, and that the single-threaded export is more compatible with sites like itch.io.
+
+#### Development and Iteration
+
+The menu started as a controls list that only Esc could open ([f93c5b2](https://github.com/dogamujde/fishing-game/commit/f93c5b24448efdb755a57098a2256acfbe7cf89e)). I replaced Bryan's placeholder Settings panel with it ([8fde8cd](https://github.com/dogamujde/fishing-game/commit/8fde8cdd0afc6757babfec88aed349e0698336de)), then added a Close button and grouped the move keys into one row so every control fits on the 180-pixel-tall screen ([013a540](https://github.com/dogamujde/fishing-game/commit/013a5400f9938b48bb6c3c1643e99d37e95a0792)). Our initial plan had remappable controls and a text size setting, but once several systems used screen shake, shake became the bigger barrier, so I built Reduce motion first ([284bb9f](https://github.com/dogamujde/fishing-game/commit/284bb9f76859997df6f25ef13c6dca399e438aad)).
+
+On the platform side, the first itch.io upload showed up as a download until I set the project type to HTML, and our festival QR code led to a missing page until I made the itch.io page public.
+
+#### Testing and Evaluation
+
+I turned Reduce motion on and checked that the minigame box no longer jerks when a fish is hooked, and Claude's automated checks on a copy measured the boss camera shake dropping from about 13 pixels to 0. I also checked the itch.io build in a browser and scanned the QR code with a phone. Because the check sits inside each shake function, David's later fight changes, including [PR #31](https://github.com/dogamujde/fishing-game/pull/31), stayed covered without extra work.
+
+Reduce motion isn't saved between sessions, the boss intro's zoom still plays with it on, and the remappable controls and text size setting are still missing.
+
+#### Your Contribution
+
+I built the menu and Reduce motion, wired Bryan's Settings button to the menu, added the check to Joseph's and David's shake functions, and set up the itch.io page and its embed.
+
+I used AI to help me understand how I can fulfill my role and make the game more accessible when Claude suggested Reduce motion and the single-threaded export. I worked with Claude to draft the menu and workflow code, and ran automated checks. 
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/pull/29 - The Settings button, menu changes and Reduce motion.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/accessibility_menu.gd#L40-L45 - The Reduce motion toggle.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/boss_fish.gd#L414-L416 - One of the three shake checks.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/title_screen.gd#L9 - The Settings button opening the Esc menu.
+- https://github.com/dogamujde/fishing-game/commit/893a53e82cee7c517e958416c04a8f2613ffbed7 - The 320 × 180 resolution with integer scaling.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/.github/workflows/itch.yml#L77-L98 - The single-threaded web export.
+- https://dhruv123321.itch.io/the-codfather - The game running in the browser.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(4): Interaction Design Mastered
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Interaction Design  
+**Relevant Game System(s):** Fish attack warnings, tutorial tips and the text box, and level fence feedback  
+
+#### Claim
+
+I am claiming Mastered in Interaction Design for making the game's dangers and locked paths readable while they happen. I built attack warnings that use shape and motion, tutorial tips that pause play, and fences that explain what they need, and I pushed for a change when testing showed fast players would never see the warnings.
+
+#### Technical Approach
+
+The fight fish runs on a small state machine of swimming, winding up, charging and resting. During the [wind-up](https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L86-L92), the fish turns to face the player, shakes, and shows a [yellow ! with a dark outline](https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L130-L136) so it stands out on any ground. The wind-up shrinks from 0.9 seconds to 0.55 as fish get harder, and Doga's dash makes the player briefly impossible to hit, so the ! works as a clear cue to dodge. Following the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/), the warning relies on shape and motion instead of color alone.
+
+Tips go through a [message queue](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/text_box.gd#L38-L53) that shows each tip only once and pauses the game while it is open, so instructions never compete with a moving fish. The first fight's tip explains the ! right when the player needs it ([d41201f](https://github.com/dogamujde/fishing-game/commit/d41201f42fa50a5720e031ec315816c27c4d34ed)). Walking up to a level fence [shows the level needed](https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51) and the player's current level. The gate and locked fishing spots use the same message, so every lock reads as a goal instead of a bug. When the player reaches that level, the fence disappears with a message deferred until after the level up message.
+
+#### Development and Iteration
+
+The first fight fish only swam around ([85e032f](https://github.com/dogamujde/fishing-game/commit/85e032f867c0d9bc58fe43c3c228a299af9ce7b2)), so fights had no threat, and I added the charge with its ! warning ([b4c342f](https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37)). Each hit briefly stuns a fish, and fast attacks could keep the boss stunned so it never attacked, so the boss ignores that stun ([7f9c6f6](https://github.com/dogamujde/fishing-game/commit/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9)). David later built named warnings like CHARGE! and DOUBLE DASH! on the same wind-up state.
+
+The biggest iteration came from evaluating the result. Automated test fights showed that a player attacking quickly killed a normal fish in about two seconds, before it ever wound up, so those players would never see the warnings. I decided the starter Carp should stay easy for learning and asked David to make the new world fish fight back, and his [PR #31](https://github.com/dogamujde/fishing-game/pull/31) made their [first attack come within 1.4 seconds](https://github.com/dogamujde/fishing-game/blob/5cb3f00ede2cc026b5978f81a7b4ff83f377cf2a/scripts/fight_fish.gd#L184-L197).
+
+
+#### Testing and Evaluation
+
+I checked each warning, tip and lock message in the game myself. In automated fights against an earlier boss, a player that stood still lost in about 12 seconds, while one that dashed whenever a warning appeared won after taking one or two hits. That shows the warning gives enough time to react.
+
+The tips are text only, so a player who skips through them can miss how to dodge. There is no sound cue for attacks yet, and we haven't tested the warnings with colorblind players.
+
+#### Your Contribution
+
+I built the wind-up state and the ! warning, the tip system and its pause, and the fence messages. Doga built the dash and its invincibility, and David built the special moves, the named warnings and the new world fish change.
+
+I used Claude, an AI assistant, to draft the attack states, the warning drawing, the tip system and the fence code, and to run the automated test fights. I worked with Claude throughout this process, and I decided to keep the Carp easy and have the new world fish fight back.
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/commit/b4c342f901007d758e7d76f2217a2f6eac5afa37 - The wind-up state and the ! warning.
+- https://github.com/dogamujde/fishing-game/blob/b4c342f901007d758e7d76f2217a2f6eac5afa37/scripts/fight_fish.gd#L130-L136 - The ! drawn with a dark outline.
+- https://github.com/dogamujde/fishing-game/commit/d41201f42fa50a5720e031ec315816c27c4d34ed - The fight tip that explains the !.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/text_box.gd#L38-L53 - Tips that show once and pause the game.
+- https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51 - The fence lock and unlock messages.
+- https://github.com/dogamujde/fishing-game/pull/31 - David's change that makes new world fish attack sooner, after my request.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+## Team Member: Doga Mujde
+
+**GitHub Username:** dogamujde  
+
+### Main Role
+
+**Movement and Interaction Systems.** I built how the player moves and how the player touches the world. This covers the top-down player movement with wall collision ([4225367](https://github.com/dogamujde/fishing-game/commit/422536792c8c2cd41fbb5f4ca5c5f1c039a1f631)), the fishing spot that starts fishing when the player presses E inside it ([c045d9b](https://github.com/dogamujde/fishing-game/commit/c045d9b91726250c69ab5ff7cba0edcc201dc777)), the player side of the fight (the [arena scene](https://github.com/dogamujde/fishing-game/commit/3a2f1ab7ba8469635e72d5fc17d5949adb907b8f), the [dodge dash](https://github.com/dogamujde/fishing-game/commit/e27e599d2ccce4b1eb4e13ac4b6b2ed8f9848b92), the [attack hitbox](https://github.com/dogamujde/fishing-game/commit/ed500816abcb535c4b746157f4b49b226f7af8e2) and the [hit counter](https://github.com/dogamujde/fishing-game/commit/94d2e4cc1b9d8467e8862eab444595ff24d7d757)), and the level 3 gate with the shared `GameState.has_level()` check ([05dd8c3](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94)).
+
+### Sub-Role
+
+**Game Feel.** I tuned how the fight feels and reads: a short grace period with a red flash and blinking after the player is hit, a hitstop when a hit lands (but not when the fish blocks), and an input buffer for the dodge. All of it is in [PR #33](https://github.com/dogamujde/fishing-game/pull/33) with before and after videos.
+
+### Contributions outside of roles
+
+None beyond the work above.
+
+### Joint contributions
+
+The fight was a group effort. I built the arena, the player's dodge, attack and hit counter, and the game feel. Dhruv built the fight flow and the first fish attacks, David built the fish behavior and special moves, Bryan built the hearts, and Jason made the art and animations.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(1): Interaction Design Mastered
+
+**Name:** Doga Mujde  
+**GitHub Username:** dogamujde  
+**Competency:** Interaction Design  
+**Relevant Game System(s):** player combat in the fight arena ([player.gd](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd))  
+
+#### Claim
+
+I am claiming **Mastered** in Interaction Design for the player combat feedback in the fight arena. I tuned how the fight feels and how clearly it talks to the player. I added three changes: a short grace period with a red flash and blinking after the player gets hit, a hitstop when a hit lands, and an input buffer for the dodge. Each one fixes a moment where the game either did not show the player what happened or ignored their input.
+
+#### Technical Approach
+
+**Hit grace** ([grace in _physics_process](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L99-L107), [take_damage](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L209-L218)). The bass fish does a double dash: two 0.25 s dashes with a 0.2 s pause. Both dashes could hit, so the player could lose 2 of 3 hearts in under half a second with no feedback. I added `hit_grace_time = 0.6`. I picked 0.6 s because it covers the whole double dash (0.25 + 0.2 = 0.45 s) but is still short, so standing still in front of the fish is still punished. For the first 0.15 s the player turns red so the hit is clear, then the player blinks until the grace ends, so the player can see when they can be hit again. I used a separate `grace_timer` instead of reusing `is_invincible`, because `_end_dodge()` sets `is_invincible = false`. If I had reused it, dodging right after a hit would end the protection early.
+
+**Hitstop** ([_hitstop](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L221-L225)). Hits had no weight. Now the game slows to `Engine.time_scale = 0.05` for 0.05 s when the player hits the fish and 0.08 s when the player gets hit, so getting hurt feels heavier than hitting. Joseph's fishing minigame already freezes for 0.06 s on the hook, so the fight now matches the rest of the game. The reset uses a SceneTree timer that ignores time scale, and the callback is bound to `Engine`, not to the player. The third hit ends the fight and frees the player, so a reset that lived on the player would never run and the game would stay in slow motion.
+
+**Dodge buffer** ([reading the press](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L95-L98), [using it](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L126-L130)). The dodge has a 0.65 s cooldown. A press a few frames too early was thrown away, so it felt like the game ignored the key. Now a press is remembered for 0.12 s (about 7 frames). I kept it much shorter than the cooldown on purpose: a longer buffer would turn key mashing into dodges the player did not mean. The press is read at the top of `_physics_process`, before the early returns, so a press made during a dodge is not lost.
+
+All values are `@export` so they can be tuned in the inspector. I did not add screen shake on hits, because the arena is small and Dhruv's Reduce motion option already turns shakes off.
+
+#### Development and Iteration
+
+Before this, the only combat feedback was my dodge making the player half see-through ([e27e599](https://github.com/dogamujde/fishing-game/commit/e27e599d2ccce4b1eb4e13ac4b6b2ed8f9848b92)) and a print when hits were counted ([94d2e4c](https://github.com/dogamujde/fishing-game/commit/94d2e4cc1b9d8467e8862eab444595ff24d7d757)). I made one commit per change so each can be checked on its own: grace ([037ad50](https://github.com/dogamujde/fishing-game/commit/037ad50ad30282aaf3a0b9875e8daa724820335d)), hitstop ([9441fb3](https://github.com/dogamujde/fishing-game/commit/9441fb30ab028ed6e13e0ca64b10410ac4a5a3c2)), buffer ([8ff8aa8](https://github.com/dogamujde/fishing-game/commit/8ff8aa8914f7ea74326309cc48102d80b59dc482)), all in [PR #33](https://github.com/dogamujde/fishing-game/pull/33). The hitstop was first going to reset with a plain `await` inside the player. I changed it to the `Engine` callback when I noticed the player gets freed at the end of the fight. When testing the buffer, I saw that pressing twice very fast still gives only one dodge. I kept that, because it matches the reason the buffer is short. Later, while testing against the carp, I saw the hitstop also played when the fish blocked my attack with its bubble shield, which told the player the hit landed when it did not. I changed it so there is no hitstop on a blocked hit ([2ec4c2b](https://github.com/dogamujde/fishing-game/commit/2ec4c2b19fd729f42969554c8eba1226456062b3)). The feedback now only says "hit" when damage was really done.
+
+#### Testing and Evaluation
+
+I played the same fight before and after the change and recorded both ([before](https://github.com/user-attachments/assets/108407d0-8aab-4bad-ab3c-3d5c0397c6e9), [after](https://github.com/user-attachments/assets/f99f6b65-182d-407c-928c-197337725c8e)). Before: hearts drop from 3 to 1 with no sign on the player. After: every hit shows the red flash and then blinking, the Output panel prints "buffered dodge, press came early but still counted" during the fight, and I won after taking 2 hits. I also checked that the result screen after the third hit runs at normal speed, so the hitstop reset works when the player is freed. Limits: the hitstop is too short to see clearly in a 60 fps recording, so I checked it by playing. The blink also overrides the half see-through dodge look if you dodge while blinking. I left it, since both mean "you are safe right now".
+
+#### Your Contribution
+
+All code in the three commits above is mine. The fish attacks are by David and Dhruv, the hearts by Bryan, and the minigame by Joseph. I used Claude (AI) to talk through which feel problems to fix and to draft the code. I typed it, tested it in Godot, and chose the final values myself.
+
+#### Supporting Evidence
+
+- [PR #33](https://github.com/dogamujde/fishing-game/pull/33): all three changes with before and after videos
+- [before video](https://github.com/user-attachments/assets/108407d0-8aab-4bad-ab3c-3d5c0397c6e9) and [after video](https://github.com/user-attachments/assets/f99f6b65-182d-407c-928c-197337725c8e)
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(2): Evaluation and Iteration Mastered
+
+**Name:** Doga Mujde  
+**GitHub Username:** dogamujde  
+**Competency:** Evaluation and Iteration  
+**Relevant Game System(s):** player combat in the fight arena, level 3 gate on the starter map  
+
+#### Claim
+
+I am claiming **Mastered** in Evaluation and Iteration for the fight game feel and the level 3 gate. I played my own systems, wrote down what went wrong for the player, changed the code, and played again to check the change worked. I did this for two problems in the fight and for the level gate. Claim 1 is about how the fight feedback is designed. This claim is about how I found the problems and checked that my fixes worked.
+
+#### Technical Approach
+
+**Finding the fight problems.** I played the fight arena against the bass and wrote down three things:
+1. I sometimes lost two hearts almost at once and could not tell why. Reading David's [double dash code](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/fight_fish.gd#L640-L690) showed the reason: two 0.25 s dashes with a 0.2 s pause, and nothing stopped the second one from hitting.
+2. Some dodge presses did nothing. My own dodge code only checked `is_action_just_pressed` on the exact frame the cooldown was over, so a press a few frames early was dropped.
+3. Hitting the fish felt like nothing happened.
+For each one I first found the cause in the code, then changed only that part, one commit per fix ([037ad50](https://github.com/dogamujde/fishing-game/commit/037ad50ad30282aaf3a0b9875e8daa724820335d), [9441fb3](https://github.com/dogamujde/fishing-game/commit/9441fb30ab028ed6e13e0ca64b10410ac4a5a3c2), [8ff8aa8](https://github.com/dogamujde/fishing-game/commit/8ff8aa8914f7ea74326309cc48102d80b59dc482)), so each fix can be tested and undone on its own.
+
+**Making the change measurable.** The dodge buffer is hard to see by eye, because it only changes a few frames. So I added a print that only fires when a dodge comes from a remembered press ([player.gd L128-L130](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L128-L130)). This turned "it feels better" into something I could count in the Output panel.
+
+#### Development and Iteration
+
+**Fight.** After each fix I played the arena again before committing. The grace fix worked on the first test: the player blinked between hits and the fight needed three separate hits to lose. For the buffer, my first test was pressing dodge twice very fast, and the second dodge did not happen. I checked why: the buffer only remembers a press for 0.12 s, while the cooldown is 0.65 s. I decided this was correct (a longer buffer would make mashing fire dodges the player did not mean) and changed the test instead: press again just before the cooldown ends. With that test the Output showed the buffered dodge [twice in one short session](https://github.com/user-attachments/assets/2822705a-7515-47e7-89ca-3dfd8cfae394).
+
+While checking the hitstop against the carp, I hit it while its bubble shield was up. Output printed "Carp blocked the attack!", but the game still froze like a real hit, so the feedback was lying to the player. I made the hitstop skip blocked hits ([2ec4c2b](https://github.com/dogamujde/fishing-game/commit/2ec4c2b19fd729f42969554c8eba1226456062b3)) and tested again: blocked hits print the message with no freeze, normal hits still freeze.
+
+**Level gate.** While building the level 3 gate ([05dd8c3](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94)) I played the starter map and found two problems before committing:
+1. The "you need to be level 3" message appeared right after the tutorial, before I touched anything. The gate had been saved at the spawn point, so the player started inside it. I moved it to the building door at (328, 100), away from the spawn.
+2. The "Lv 3" label above the gate was hard to read on the wall tiles. I made it dark ([level_gate.gd L17](https://github.com/dogamujde/fishing-game/blob/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94/scripts/level_gate.gd#L17)) and set it to hide once the player reaches the level, so it only shows when it is useful.
+
+#### Testing and Evaluation
+
+For the fight I recorded the same fight before and after the changes ([before](https://github.com/user-attachments/assets/108407d0-8aab-4bad-ab3c-3d5c0397c6e9), [after](https://github.com/user-attachments/assets/f99f6b65-182d-407c-928c-197337725c8e)):
+
+| | Before | After |
+|---|---|---|
+| Visual sign of getting hit | none, hearts just drop | red flash, then blinking |
+| When can I be hit again? | no way to tell | blinking shows the safe time |
+| Early dodge press | dropped | "buffered dodge" printed in Output during the fight |
+| Hitting the fish while it blocks | (no hitstop yet) | no freeze, only real hits freeze |
+| Result screen after the fight | normal speed | normal speed (hitstop reset still works) |
+
+Limits: I am the only person who tested these changes, so they reflect my own play. With more time I would have had other players try the fight and watched whether they could tell when they were safe. The hitstop is too short to show clearly in a 60 fps video, so I checked it by playing.
+
+#### Your Contribution
+
+The testing, the problem notes and the fixes are mine. The fish attacks I tested against were written by David and Dhruv. I used Claude (AI) to help read the fish code and plan the tests. I ran every test and made the decisions myself.
+
+#### Supporting Evidence
+
+- [PR #33](https://github.com/dogamujde/fishing-game/pull/33): the three fixes, each in its own commit, with before and after videos
+- [Output screenshot of the buffered dodge](https://github.com/user-attachments/assets/2822705a-7515-47e7-89ca-3dfd8cfae394)
+- [Level gate commit 05dd8c3](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94)
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(3): Interaction Loops Mastered
+
+**Name:** Doga Mujde  
+**GitHub Username:** dogamujde  
+**Competency:** Interaction Loops  
+**Relevant Game System(s):** the fight loop (player side) and the step from the fight loop back into the progression loop (level gate)  
+
+#### Claim
+
+I am claiming **Mastered** in Interaction Loops for the player side of the fight loop and the level gate. I built the player side of the fight loop: move, read the fish's warning, dodge, attack, get hit, recover. I also built the gate that closes the bigger loop of the game (fish, fight, earn XP, level up, reach a new world). I set the timings so that each fish attack gives the player a fair chance to answer it, and I changed the loop when a new fish attack broke it.
+
+#### Technical Approach
+
+**The fight loop.** Every few seconds the fish winds up (shows "CHARGE!") and then charges. The player's answer is the dodge, and the fish's recovery is the player's chance to attack. I built the player's parts:
+- [Arena scene](https://github.com/dogamujde/fishing-game/commit/3a2f1ab7ba8469635e72d5fc17d5949adb907b8f) with walls, so the fight happens in a closed space and the player cannot run away from the loop.
+- [Dodge](https://github.com/dogamujde/fishing-game/commit/e27e599d2ccce4b1eb4e13ac4b6b2ed8f9848b92): a 0.15 s dash with invincibility, then a 0.5 s wait. The fish's windup is 0.9 to 1.2 s and it attacks every 3.4 to 4.2 s, so the dodge is always ready again before the next attack. A dodge that is still cooling down when the next attack comes would feel unfair, not hard.
+- [Attack](https://github.com/dogamujde/fishing-game/commit/ed500816abcb535c4b746157f4b49b226f7af8e2): a hitbox 20 px in front of the player with a 0.3 s cooldown, so the player can land a few hits while the fish recovers, but cannot win by mashing. Any body with a `take_hit` function can be hit, so David's fish only needed that one function.
+- [Hit counter](https://github.com/dogamujde/fishing-game/commit/94d2e4cc1b9d8467e8862eab444595ff24d7d757): `take_damage()` counts hits and sends the `got_hit` signal. The player does not know how many hits lose the fight. Dhruv's fight arena listens to the signal, updates Bryan's hearts and ends the fight at 3 hits. Because of this, the fail state of the loop could be added and changed without touching my code.
+
+**The bigger loop.** A fight win gives XP, XP gives levels, and my [level 3 gate](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94) turns a level into access to the new world with harder fish. The gate shows "Lv 3" while locked, says why it is locked when the player walks into it, and tells the player when it opens on level up, so the player always knows what the loop is asking for. I put the level check in `GameState.has_level()` so other parts could use the same rule. It is now also used by the fishing spots, the minimap and the level 4 and 5 fences.
+
+#### Development and Iteration
+
+The fight loop worked against the first fish, but David later added a bass with a double dash (two dashes 0.2 s apart). This changed the loop: the player could not answer the second dash after being hit by the first, and two hearts disappeared at once. I changed the loop rather than the fish: after a hit, the player now gets 0.6 s of grace with a red flash and blinking ([037ad50](https://github.com/dogamujde/fishing-game/commit/037ad50ad30282aaf3a0b9875e8daa724820335d)). The grace covers the full double dash, and it makes "get hit" its own step in the loop with a clear end, instead of an instant loss of hearts. I also added a dodge buffer ([8ff8aa8](https://github.com/dogamujde/fishing-game/commit/8ff8aa8914f7ea74326309cc48102d80b59dc482)) so a dodge pressed right at the end of the cooldown is not lost, which kept the "see warning, dodge" step reliable.
+
+#### Testing and Evaluation
+
+I tested the loop in the fight arena against the dummy fish first, then against the real fish. The [after video](https://github.com/user-attachments/assets/f99f6b65-182d-407c-928c-197337725c8e) shows a full loop: the warning, dodges, attacks, two hits with grace between them, and the win screen that sends the player back to the map. For the bigger loop I played the starter map and checked that the gate shows the "Lv 3" label and blocks the player with the lock message before level 3. One limit: the attack has no cooldown display, so the player only learns the 0.3 s rhythm by trying.
+
+#### Your Contribution
+
+I built the arena scene, the dodge, the attack hitbox, the hit counter and its signal, the grace and dodge buffer, and the level gate with `has_level()`. Dhruv built the fight flow, the fail state and the first fish attacks, David built the fish behavior and special moves, Bryan built the hearts, and Dhruv connected my gate to the new world. I used Claude (AI) to help plan the timings and draft code. I typed, tested and tuned it myself.
+
+#### Supporting Evidence
+
+- [PR #33](https://github.com/dogamujde/fishing-game/pull/33): the grace and dodge buffer changes, with videos
+- [after video](https://github.com/user-attachments/assets/f99f6b65-182d-407c-928c-197337725c8e): one full fight loop
+- [has_level in game_state.gd](https://github.com/dogamujde/fishing-game/blob/main/scripts/game_state.gd#L63-L64) and where others use it: [fishing_spot.gd](https://github.com/dogamujde/fishing-game/blob/main/scripts/fishing_spot.gd#L91), [minimap.gd](https://github.com/dogamujde/fishing-game/blob/main/scripts/minimap.gd#L93), [level_barrier.gd](https://github.com/dogamujde/fishing-game/blob/main/scripts/level_barrier.gd#L14)
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(4): Engine Usage Mastered
+
+**Name:** Doga Mujde  
+**GitHub Username:** dogamujde  
+**Competency:** Engine Usage  
+**Relevant Game System(s):** player movement, fishing spot, fight arena, level gate, hitstop  
+
+#### Claim
+
+I am claiming **Mastered** in Engine Usage for player movement, the fishing spot, the fight arena, the level gate and hitstop. I used Godot's own building blocks for my systems instead of writing my own versions: physics bodies for movement, Area2D and signals for interaction, an autoload for shared game state, exported properties for tuning, and the SceneTree for timing and scene changes. I applied the same tools to new problems as the game grew, and I chose the engine feature that fit each case.
+
+#### Technical Approach
+
+- **Movement** ([4225367](https://github.com/dogamujde/fishing-game/commit/422536792c8c2cd41fbb5f4ca5c5f1c039a1f631)). The player is a `CharacterBody2D`. I read input with `Input.get_vector()`, which already normalizes the direction, so diagonal movement is not faster, and I move with `move_and_slide()`, so the player slides along walls instead of sticking. I added a [test wall](https://github.com/dogamujde/fishing-game/commit/c2b4ec98aba0386a02367e6babca6929fdf5b38d) to check the collision before the real map existed.
+- **Interaction with Area2D and signals.** The [fishing spot](https://github.com/dogamujde/fishing-game/commit/c045d9b91726250c69ab5ff7cba0edcc201dc777) is an `Area2D` that tracks the player with `body_entered` / `body_exited` and sends a `fishing_requested` signal, so the fishing code does not need to know about the spot. I reused the same pattern for the [level gate](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94) and for the attack hitbox, which uses `get_overlapping_bodies()` and calls `take_hit` on anything that has it.
+- **Autoload for shared state.** The level rule lives in the `GameState` autoload as `has_level()` and `level_lock_message()`, and the gate listens to the `leveled_up` signal to update its label. Because it is an autoload, any scene can use it. It is now used by the fishing spots, the minimap and the level 4 and 5 fences too.
+- **Exported properties.** `required_level` and `target_scene` (`@export_file("*.tscn")`) on the gate, and every movement, dodge, attack and feel value on the player, are set in the inspector. Teammates could place the gate and pick its world without editing my code.
+- **SceneTree and Engine.** The gate changed scenes with `change_scene_to_file.call_deferred()`, because changing the scene inside a physics callback like `body_entered` is not safe. For [hitstop](https://github.com/dogamujde/fishing-game/blob/8ff8aa8914f7ea74326309cc48102d80b59dc482/scripts/player.gd#L221-L225) I set `Engine.time_scale` and reset it with `get_tree().create_timer(duration, true, false, true)`. The last argument makes the timer ignore time scale (otherwise a timer at 0.05 speed would take 20x longer), and the reset is a `Callable` bound to `Engine`, so it still runs after the player node is freed.
+
+#### Development and Iteration
+
+- My first fight arena run showed `Invalid access to property 'position' on Nil`. The `@onready` path in `player.gd` pointed to `$AttackHitbox`, but that node did not exist in the player scene yet, so the variable was null. I learned that `@onready` paths must match the scene tree exactly and added the node with that exact name ([ed50081](https://github.com/dogamujde/fishing-game/commit/ed500816abcb535c4b746157f4b49b226f7af8e2)).
+- I turned on Debug > Visible Collision Shapes to size the attack hitbox and the gate's collision shape, and I set shape size inside the `RectangleShape2D` instead of scaling the node, because scaled collision shapes behave badly in Godot physics.
+- Later Dhruv changed the gate's scene change to his `GameState.go_to_map()` so fights return to the right world ([0c5f16b](https://github.com/dogamujde/fishing-game/commit/0c5f16bb8e191611cb3d224a14b1bdeb25bc8431)). Because `target_scene` was an exported property and the gate logic was in one function, this was a one-line change for him.
+
+#### Testing and Evaluation
+
+I tested each system in its own small scene before it went into the main map: movement and walls in `main.tscn`, the fight in `fight_arena.tscn`, the gate on the starter map. With collision shapes visible I checked that the player stops at walls, the fishing spot only reacts inside its radius, and the attack only hits bodies in front of the player. For the hitstop I checked that the game returns to normal speed after the fight ends and the player is freed. One limit: the hitstop changes `Engine.time_scale` for the whole game, so if another system also changed the time scale at the same moment, the last reset would win. Right now only Joseph's minigame does this, and it never runs during a fight.
+
+#### Your Contribution
+
+All the systems above are my code, except the later change by Dhruv that I mention. I used the Godot documentation for `get_vector`, `move_and_slide`, `create_timer` and `call_deferred`, and Claude (AI) to explain engine features and draft code. I typed, tested and debugged it myself.
+
+#### Supporting Evidence
+
+- [Player movement commit](https://github.com/dogamujde/fishing-game/commit/422536792c8c2cd41fbb5f4ca5c5f1c039a1f631)
+- [Fishing spot commit](https://github.com/dogamujde/fishing-game/commit/c045d9b91726250c69ab5ff7cba0edcc201dc777)
+- [Level gate commit](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94)
+- [PR #33](https://github.com/dogamujde/fishing-game/pull/33): hitstop with Engine.time_scale
+
