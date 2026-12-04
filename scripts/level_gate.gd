@@ -7,6 +7,7 @@ extends Area2D
 @export_file("*.tscn") var target_scene: String = ""
 
 @onready var level_label: Label = $LevelLabel
+@onready var gate_icon: Sprite2D = $GateIcon
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -38,3 +39,4 @@ func _update_label() -> void:
 	# shows what level you need and hides once you have it
 	level_label.text = "Lv " + str(required_level)
 	level_label.visible = not GameState.has_level(required_level)
+	gate_icon.visible = level_label.visible

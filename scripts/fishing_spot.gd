@@ -4,6 +4,7 @@ extends Area2D
 # joseph's minigame connects to this, it says which spot the player is fishing at
 signal fishing_requested(spot: FishingSpot)
 signal fishing_done(success: bool, fish: FishType, xp: int)  # sent after the minigame closes
+signal cooldown_changed
 
 const MINIGAME := preload("res://scenes/FishingMiniGame.tscn")
 # the player standing in this spot, null if nobody is here
@@ -64,11 +65,13 @@ func _process(delta: float) -> void:
 # call this when the minigame is over, the marker hides and comes back after respawn_time
 func finish_fishing() -> void:
 	state = MarkerState.DONE
+	cooldown_changed.emit()
 	# false = timer stops while the game is paused (text box open)
 	await get_tree().create_timer(respawn_time, false).timeout
 	anim_time = 0.0
 	# Restore the prompt if the player is still in range.
 	state = MarkerState.NEAR if player_inside else MarkerState.FAR
+	cooldown_changed.emit()
 
 func _on_body_entered(body: Node2D) -> void:
 	# only care about the player, walls and fish shouldnt trigger fishing

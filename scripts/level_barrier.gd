@@ -5,6 +5,7 @@ extends Node2D
 
 const TILES := preload("res://assets/tiles/shoreline_tiles.png")
 const FENCE_TILE := Rect2(96, 64, 32, 32)  # where the fence is in the tileset picture
+const LOCK_ICON := preload("res://assets/sprites/gate_lock.png")
 
 @export var required_level: int = 4
 @export var size_in_tiles := Vector2i(1, 3)  # how many tiles wide and tall the fence is
@@ -26,8 +27,14 @@ func _ready() -> void:
 	label.text = "Lv " + str(required_level)
 	label.add_theme_font_size_override("font_size", 8)
 	label.add_theme_color_override("font_color", Color(0.15, 0.15, 0.25))
-	label.position = Vector2(-size.x / 2.0 - 22, -20)  # just left of the fence, on the side you walk up from
+	label.position = Vector2(-size.x / 2.0 - 16, -8)  # just left of the fence, on the side you walk up from
 	add_child(label)
+	var lock_icon := Sprite2D.new()
+	lock_icon.texture = LOCK_ICON
+	lock_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	lock_icon.position = label.position + Vector2(8, -9)
+	lock_icon.scale = Vector2(0.75, 0.75)
+	add_child(lock_icon)
 	GameState.leveled_up.connect(_on_leveled_up)
 
 
