@@ -435,3 +435,209 @@ All the systems above are my code, except the later change by Dhruv that I menti
 - [Level gate commit](https://github.com/dogamujde/fishing-game/commit/05dd8c301ff2ef47c017bd3fbfee1f2a2d134c94)
 - [PR #33](https://github.com/dogamujde/fishing-game/pull/33): hitstop with Engine.time_scale
 
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+## Team Member: David Prado
+
+**GitHub Username:** dprado2023
+
+### Main Role
+
+**AI and Behavior Design.** I worked on making the fish in our game behave differently depending on their type and difficulty. I developed special attack behaviors for regular fish, including the Carp's bubble shield, the Bass's double dash, and the Pike's shockwave. I also worked on expanding the combat system so that fish in the new world would provide more of a challenge instead of being defeated before they could use their attacks. My main focus was making enemy behavior more interesting and giving players different challenges depending on which fish they encounter.
+
+### Sub-Role
+
+**Player Onboarding and Tutorial Design.** I worked on improving the tutorial so that new players could learn the game's controls and combat mechanics through gameplay. I expanded the tutorial based on playtester feedback, focusing on introducing movement, attacking, and dodging in a more controlled sequence. For example, I worked on having the fish remain stationary until the player attacks, then introducing a fish charge so the player can practice dodging before continuing the fight normally.
+
+### Contributions outside of roles
+
+The combat system required more than just enemy behavior, so I also worked on systems that affect how the player experiences and responds to combat.
+
+- **Boss Fight.** I developed the boss's attack behaviors and expanded the encounter with multiple phases, shield periods, and increasingly difficult attacks. I worked on attacks such as the bubble barrage, charge, splash ring, and tsunami, including the safe area that gives the player a way to avoid the tsunami.
+- **Player Damage Feedback.** I added a short period of temporary damage immunity after the player gets hit, along with visual feedback to communicate the damage. This prevents the player from taking repeated damage immediately and gives them a chance to recover.
+- **Regular Fish Combat.** I developed special moves that give different fish their own attack patterns. The Carp uses a bubble shield, the Bass performs a double dash, and the Pike creates a shockwave. These attacks make players respond differently depending on the fish they are fighting.
+- **Tutorial Improvements.** I expanded the combat tutorial based on playtester suggestions, making the fish's behavior more controlled during the instructions and introducing the dodge mechanic through an actual enemy attack.
+
+### Joint contributions
+
+Combat was a group effort. Doga developed the player's movement, dash, and attack hitbox, while other teammates contributed to the combat arena, health UI, animations, and fight result screens. I focused on developing the regular fish special moves, boss behavior and attacks, and the player's damage feedback. I also worked on connecting the tutorial to the combat mechanics so that players could learn the same actions they would use during normal fights.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(1): Interaction Loops Mastered
+
+**Name:** David Prado  
+**GitHub Username:** dprado2023  
+**Competency:** Interaction Loops  
+**Relevant Game System(s):** Regular fish combat, special fish attacks, player damage and immunity, and the boss fight
+
+#### Claim
+
+I am claiming Mastered in Interaction Loops because I designed and implemented several of the repeated gameplay interactions that make our fish fights engaging. My work focused on making regular fish and the boss respond to the player's actions instead of simply waiting to be attacked. I worked on different fish attack patterns, boss attack phases, and player damage feedback so that combat becomes a cycle of recognizing an attack, responding to it, attacking the fish, and adjusting to what happens next.
+
+#### Technical Approach
+
+The regular fish fights use different attack behaviors to make each encounter feel different. Rather than having every fish use the same attack, I worked on special moves that give different fish their own combat patterns. For example, the Carp can use a bubble shield, the Bass can perform a double dash, and the Pike can create a shockwave. These attacks make the player respond differently depending on which fish they are fighting. The player has to recognize what the fish is preparing to do and decide when to attack or dodge.
+
+I also worked on the boss fight, which builds on the regular fish combat system but introduces a longer encounter with multiple phases. The boss uses attacks such as charging toward the player, shooting bubbles, and creating splash attacks. Its behavior changes as the fight progresses, including shield phases and a more aggressive final phase. This gives the player a reason to adjust their strategy instead of repeating the same action throughout the entire encounter.
+
+Another part of this loop is what happens when the player gets hit. I worked on adding a short period of damage immunity after the player takes damage. Without this, multiple attacks happening close together could cause the player to lose health repeatedly before having a chance to react. The temporary immunity gives the player a brief opportunity to recover and continue the fight. Visual feedback, such as the player flashing after being hit, also helps communicate that damage has occurred.
+
+#### Development and Iteration
+
+One issue I considered while developing the fish fights was that regular fish could feel too similar if they all behaved the same way. I worked on adding special attacks to give different fish their own identities and make encounters require different responses. The bubble shield, double dash, and shockwave each change how the player approaches the fight.
+
+I also expanded the boss fight beyond a normal fish encounter. Instead of having the boss use one repeated attack pattern, I worked on adding different attacks and phases so the fight could become more challenging over time. I added a more aggressive behavior after the boss's shield phases, along with the tsunami attack. For the tsunami, I worked on incorporating a safe area into the attack so the player has to recognize where to move instead of simply trying to outrun the attack.
+
+I also worked on improving the player's ability to recover from taking damage. The short immunity period helps prevent consecutive hits from feeling unfair, especially when several attacks are close together. This made the interaction between enemy attacks and player health more manageable.
+
+#### Testing and Evaluation
+
+I tested the regular fish fights and boss fight by playing through encounters and checking whether the fish attacks were functioning as intended. I checked that the different special moves could occur, that the player could respond to attacks, and that the boss changed its behavior during the fight.
+
+I also checked the player damage behavior to make sure that getting hit did not immediately result in repeated damage from the same sequence of attacks. The temporary immunity and visual feedback help make it clearer when the player has been hit and when they have an opportunity to recover.
+
+The boss fight required additional testing because its different phases and attacks have to work together. I checked that the shield phases, more aggressive behavior, and special attacks fit into the same encounter rather than interrupting one another.
+
+One limitation is that the combat difficulty still depends on the balance between attack timing, player movement, and the amount of time the player has to react. These values can still be adjusted to make the encounters more challenging without making them feel unfair.
+
+#### Your Contribution
+
+I worked on the regular fish special attacks, boss fight behavior and attacks, and the player's temporary damage immunity after being hit. I focused on making enemy behavior more varied and making the combat loop feel responsive.
+
+Doga worked on the player's movement and dodge mechanics, while other teammates contributed to the combat arena, health UI, animations, and other parts of the fight system. My work focused on the fish behavior, boss encounter, and the way those attacks interact with the player.
+
+I used AI assistance to help draft and debug portions of the GDScript code. I made decisions about the attack behaviors, how the different fish should fight, how the boss should progress through its phases, and how the player should respond to damage. I also tested and adjusted the mechanics in the game.
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_fish.gd - Regular fish special attack implementation.
+- [ADD LINK] - Carp bubble shield, Bass double dash, and Pike shockwave behavior.
+- [ADD LINK] - Boss fight implementation and attack patterns. 
+- [ADD LINK] - Boss shield phases and final aggressive phase.
+- [ADD LINK] - Player damage and temporary immunity implementation.
+- [ADD LINK] - Gameplay footage or screenshots showing the regular fish and boss fights.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(2): Interaction Design Mastered
+
+**Name:** David Prado  
+**GitHub Username:** dprado2023  
+**Competency:** Interaction Design  
+**Relevant Game System(s):** Fish attack warnings, boss attack telegraphs, player damage feedback, temporary immunity, and the player tutorial
+
+#### Claim
+
+I am claiming Mastered in Interaction Design because I worked on making the game's combat and tutorial interactions easier for players to understand. My work focused on giving players enough information to recognize enemy attacks, understand when they have taken damage, and learn how to respond to different situations. I also expanded the tutorial based on playtester feedback so that players could learn the controls through actual gameplay rather than only reading instructions.
+
+#### Technical Approach
+
+A major part of my work was improving the way fish communicate their attacks. In a combat game, players need to understand when an enemy is preparing to attack so they have time to respond. I worked on the fish attack behaviors and their warning periods so that attacks are not completely unexpected. The player can observe the fish preparing an attack and use that information to decide when to dodge or attack.
+
+I also worked on the boss fight, which required more noticeable communication because its attacks are more complicated than those of regular fish. The boss uses different attacks, including charges, bubble attacks, splash attacks, and the tsunami. These attacks need to give the player enough information to understand what is happening and react appropriately. For example, the tsunami includes a warning period and a safe area, giving the player a clear objective during the attack instead of leaving them unsure where to go.
+
+Another important interaction is the feedback the player receives after taking damage. I added a short period of damage immunity after a hit, along with visual feedback that makes the player flash. This helps communicate that the player has been hit and prevents the player from taking repeated damage immediately. It also makes the damage interaction easier to understand because the player can see that something happened rather than relying only on the health display.
+
+I also worked on the tutorial to make the controls and combat mechanics easier to learn. The tutorial introduces the player to movement, attacking, and dodging in a more interactive way. For example, during the dodge portion, the fish should remain stationary until the player attacks. When the fish begins its charge, the tutorial can pause the action and explain that the player needs to dodge. Once the player successfully dodges, the tutorial can let the fight continue normally. This teaches the player through an actual encounter rather than explaining the entire combat system before they have experienced it.
+
+#### Development and Iteration
+
+The tutorial needed additional work because simply telling players which buttons to press did not necessarily mean they understood how those controls worked during combat. Based on playtester suggestions, I worked on expanding the tutorial so that it introduces actions in a more controlled sequence.
+
+One change was making the fish remain stationary until the player performs the first attack. This gives the player time to understand the attack control without immediately having to deal with an enemy that is moving around. For the dodge section, I wanted the fish to charge toward the player so that the player could practice dodging in a realistic situation. I also worked on making the tutorial pause or emphasize the action during this moment, so the player understands that dodging is the intended response.
+
+I also considered how the boss communicates its more complicated attacks. A large attack such as the tsunami needs more than just damage to feel understandable. I worked on adding a warning and a safe area so that players have a chance to recognize the danger and move to the correct location.
+
+The player's damage feedback also needed to communicate what was happening without making the player feel helpless. The temporary immunity after being hit gives the player a chance to recover, while the flashing effect communicates the damage state visually.
+
+#### Testing and Evaluation
+
+I tested the tutorial by going through its steps and checking whether each action could be understood before moving to the next one. I also considered the feedback from playtesters when deciding which parts needed more explanation or a more controlled introduction.
+
+For combat, I tested the fish attack warnings and boss attacks to make sure the player had an opportunity to recognize an incoming attack. I also checked the damage feedback to make sure the player could tell when they had been hit and that the temporary immunity prevented immediate repeated damage.
+
+The tutorial changes were intended to make the first combat encounter less confusing, especially for players who had not played the game before. One limitation is that players can still learn at different speeds, and the tutorial may need further adjustment based on additional playtesting. Some players may understand the controls quickly, while others may need more time or clearer instructions.
+
+#### Your Contribution
+
+I worked on the fish and boss attack behaviors, attack warnings and timing, the player's temporary damage immunity and visual feedback, and improvements to the tutorial. I also used playtester feedback to identify parts of the onboarding experience that needed to be clearer.
+
+Doga contributed to the player's movement and dodge mechanics, while other teammates worked on parts of the combat UI, animations, and other gameplay systems. My contribution focused on making the interactions easier to understand and improving how the game teaches players to respond to enemy behavior.
+
+I used AI assistance to help draft and debug portions of the GDScript code. I made the design decisions about how the tutorial should introduce combat, how attacks should be communicated, and how the player should receive feedback after taking damage. I tested the changes in the game and adjusted the behavior based on how the interactions felt.
+
+#### Supporting Evidence
+
+- [ADD LINK] - Tutorial implementation and changes based on playtester feedback.
+- [ADD LINK] - Tutorial movement, attack, and dodge sequence.
+- [ADD LINK] - Fish attack warning and wind-up behavior.
+- [ADD LINK] - Boss attack warnings and tsunami safe area.
+- [ADD LINK] - Player damage flash and temporary immunity implementation.
+- [ADD LINK] - Gameplay footage showing the tutorial and combat interactions.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(3): System Interrelations Mastered
+
+**Name:** David Prado  
+**GitHub Username:** dprado2023  
+**Competency:** System Interrelations  
+**Relevant Game System(s):** Regular fish AI, boss fight phases, player health and damage, dodge mechanics, and tutorial progression
+
+#### Claim
+
+I am claiming Mastered in System Interrelations because my work involved connecting several gameplay systems that depend on one another. The fish behavior, player movement, damage system, attack warnings, boss phases, and tutorial all affect how the player experiences combat. While working on the fish and boss fights, I had to consider how changes to one system would affect the others. For example, an enemy attack is only useful if the player has a reasonable way to recognize and avoid it, and a boss phase only works if the player can understand what changed and respond to it.
+
+#### Technical Approach
+
+The regular fish combat system depends on both enemy behavior and player actions. Fish need to decide when to move, prepare an attack, and perform that attack, while the player needs to recognize the behavior and respond by attacking or dodging. I worked on giving different fish their own special moves, including the Carp's bubble shield, the Bass's double dash, and the Pike's shockwave. These moves change the way the player interacts with each fish and make the enemy behavior an important part of the combat system.
+
+The player damage system also affects how these encounters work. When an enemy attack connects, the player loses health and receives a short period of immunity. This connects enemy attack timing with the player's ability to recover. Without this interaction, attacks that happen close together could cause the player to lose health repeatedly. The temporary immunity gives the player a chance to recover, while the visual feedback helps communicate the damage state.
+
+The boss fight required even more coordination between systems. The boss has multiple phases, different attacks, and shield periods that affect when the player can damage it. The player's ability to attack, dodge, and survive has to work alongside these boss states. I worked on the boss behavior so that its attacks and phases create a progression throughout the encounter rather than functioning as unrelated mechanics.
+
+The tsunami is an example of several systems working together. The boss needs to enter the correct attack state, give the player a warning, and create a dangerous area while also providing a safe area where the player can avoid the attack. This means the boss's behavior, the arena layout, the warning information, and the player's movement all have to work together for the attack to be understandable and playable.
+
+The tutorial also depends on these same systems. It introduces the player to movement, attacking, and dodging before expecting them to use those mechanics during a normal fight. The dodge tutorial, for example, uses the fish's charge behavior to teach the player how to respond to an incoming attack. This connects onboarding directly to the combat system instead of teaching controls separately from the gameplay.
+
+#### Development and Iteration
+
+One of the main challenges was making sure that new combat mechanics did not create problems for systems that were already working. Adding a stronger enemy attack is not just a change to the fish AI. It also affects how much time the player has to react, how the dodge mechanic works, how much damage the player can take, and how difficult the encounter feels.
+
+I had to consider these relationships when developing the boss fight. Adding more attacks made the fight more interesting, but it also meant that the boss needed clear warnings and enough time between attacks for the player to respond. The shield phases also changed the normal attack-and-damage interaction because the player could not simply damage the boss continuously. The player needed to survive the phase and then take advantage of the opportunity to attack when the shield was no longer active.
+
+The tsunami was another example where the initial idea needed to be adjusted. An attack that covers the arena without a clear way to avoid it can feel unfair because the player has no meaningful response. I worked on incorporating a safe zone so that the player has a specific place to move during the attack. This made the boss attack depend on the arena and the player's movement rather than just applying damage.
+
+I also considered how the tutorial interacts with the combat system. If the fish moves and attacks before the player understands the controls, the tutorial becomes harder to follow. Keeping the fish stationary during the initial attack instruction and introducing the charge during the dodge section allows the tutorial to control when the player encounters each mechanic.
+
+#### Testing and Evaluation
+
+I tested the interactions between the fish behavior and player actions by playing through regular fights and checking that the different attacks could be recognized and avoided. I also tested the boss encounter to make sure its attacks and phases worked with the player's movement, health, and ability to damage the boss.
+
+I paid particular attention to situations where one system could interfere with another. For example, I checked the player's ability to recover after taking damage and considered whether consecutive enemy attacks would make the encounter unfair. I also checked that the boss's shield phases and attacks worked together instead of leaving the player without a clear objective.
+
+The tutorial was another important part of evaluation because it needed to teach the same mechanics that the player would use later. I used playtester feedback to identify areas where the instructions needed to be clearer and expanded the tutorial to introduce actions in a more controlled way.
+
+One limitation is that the balance between enemy difficulty, attack timing, and player recovery can still be improved. Additional playtesting would help identify whether certain attacks are too difficult to avoid or whether the tutorial provides enough information for players who are completely new to the game.
+
+#### Your Contribution
+
+I worked on the regular fish attack behaviors, boss fight mechanics and phases, player damage immunity, and tutorial improvements. These contributions required me to consider how enemy behavior interacts with player movement, health, attack timing, and the information provided to the player.
+
+Doga worked on the player's movement and dodge mechanics, while other teammates contributed to the combat arena, health UI, animations, and other systems. My work focused on the behavior and design of the enemies and on making sure those behaviors worked with the player's existing mechanics.
+
+I used AI assistance to help draft and debug portions of the GDScript code. I made the decisions about the different fish attack patterns, boss behavior, the need for a tsunami safe area, player recovery after taking damage, and how the tutorial should introduce the combat mechanics. I tested the changes in the game and adjusted them as the different systems came together.
+
+#### Supporting Evidence
+
+- [ADD LINK] - Regular fish AI and special attack implementation.
+- [ADD LINK] - Boss fight behavior and phase implementation.
+- [ADD LINK] - Boss shield phases and attack transitions.
+- [ADD LINK] - Tsunami attack and safe area implementation.
+- [ADD LINK] - Player health, damage, and temporary immunity implementation.
+- [ADD LINK] - Tutorial changes connecting player controls to fish combat.
+- [ADD LINK] - Gameplay footage showing the boss fight and tutorial working together.
+
