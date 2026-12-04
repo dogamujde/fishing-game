@@ -183,7 +183,9 @@ func _attack() -> void:
 	for body in attack_hitbox.get_overlapping_bodies():
 		if body != self and body.has_method("take_hit"):
 			body.take_hit(attack_damage)
-			_hitstop(hitstop_on_hit)
+			# no hitstop when the fish blocks, so a blocked hit doesnt feel like it landed
+			if body.get("guard_active") != true:
+				_hitstop(hitstop_on_hit)
 
 
 func _play_combat_animation(action: String, playback_speed: float = 1.0) -> void:
