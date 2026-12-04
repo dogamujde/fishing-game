@@ -1,35 +1,41 @@
+
 extends Node
 
 signal xp_changed(current_xp: int, needed_xp: int)
-signal leveled_up(new_level: int)  # sent when the player reaches a new level
+signal leveled_up(new_level: int)
 
-const XP_PER_LEVEL: int = 100  # each level needs this much more XP than the last one
+const XP_PER_LEVEL: int = 100
 const MAP_SCENE := "res://scenes/main.tscn"
 const FIGHT_SCENE := "res://scenes/fight_arena.tscn"
 
-var level: int = 1  # the player's current level
-var xp: int = 0  # XP earned toward the next level
+var level: int = 1
+var xp: int = 0
 
-var intro_done: bool = false  # so the intro tips only show the first time the map loads
+var intro_done: bool = false
+var first_fight_tutorial_done: bool = false
+
 var fight_fish: FishType = null
 var return_position: Variant = null
-var current_map: String = MAP_SCENE  # the world the player is in, so fights send you back to it
+var current_map: String = MAP_SCENE
 var catch_xp: int = 0
 var _pending_fight_xp: int = 0
 
 
-func get_xp_needed() -> int:  # how much XP the current level needs
+func get_xp_needed() -> int:
 	return XP_PER_LEVEL * level
 
 
-func add_xp(amount: int) -> void:  # gives the player XP, like after catching a fish
-	if amount <= 0:  
-		return 
+func add_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+
 	xp += amount
-	while xp >= get_xp_needed():  # level up as many times as the XP allows
-		xp -= get_xp_needed()  # use up the XP this level needed
+
+	while xp >= get_xp_needed():
+		xp -= get_xp_needed()
 		level += 1
-		leveled_up.emit(level)  
+		leveled_up.emit(level)
+
 	xp_changed.emit(xp, get_xp_needed())
 
 
@@ -38,7 +44,7 @@ func start_fight(fish: FishType, player_position: Vector2, earned_catch_xp: int 
 	return_position = player_position
 	catch_xp = earned_catch_xp
 	_pending_fight_xp = 0
-	get_tree().change_scene_to_file.call_deferred(FIGHT_SCENE)  # deferred so it happens after this frame
+	get_tree().change_scene_to_file.call_deferred(FIGHT_SCENE)
 
 
 func finish_fight(fight_xp: int) -> void:
@@ -53,17 +59,15 @@ func take_fight_reward() -> int:
 	return reward
 
 
-func go_to_map(scene_path: String) -> void:  # moves the player to another world, like through the gate
+func go_to_map(scene_path: String) -> void:
 	current_map = scene_path
 	return_position = null
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
-# reusable level check, the gate uses 3 and the boss spot can use 5
 func has_level(required: int) -> bool:
 	return level >= required
 
 
-# same locked message everywhere so it reads the same
 func level_lock_message(required: int) -> String:
 	return "You need to be level " + str(required) + " to go here. You are level " + str(level) + "."

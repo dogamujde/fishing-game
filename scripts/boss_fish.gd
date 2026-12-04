@@ -1,8 +1,10 @@
+
 class_name BossFish
 extends FightFish
-## Enhanced underwater boss with randomized close-range attacks.
+## Enhanced underwater boss with multiple phases and randomized attacks.
 
 var enraged := false
+var evolved := false
 var attack_kind := "charge"
 var warning_text_boss := ""
 
@@ -24,8 +26,44 @@ const SPLASH_SPEED := 210.0
 
 const CHARGE_DURATION := 0.75
 
-# Prevents the boss from repeating the same attack constantly.
 var last_attack_kind := ""
+
+# --------------------------------------------------
+# BOSS PHASES
+# --------------------------------------------------
+
+const FIRST_SHIELD_HP := 11
+const SECOND_SHIELD_HP := 5
+const EVOLUTION_HP := 2
+
+const SHIELD_PHASE_DURATION := 12.0
+
+var shield_phase_active := false
+var shield_phase_index := 0
+var shield_phase_timer := 0.0
+
+# --------------------------------------------------
+# MISSED CHARGE DAZE
+# --------------------------------------------------
+
+var charge_hit_player := false
+var dazed_timer := 0.0
+
+# --------------------------------------------------
+# TSUNAMI
+# --------------------------------------------------
+
+var arena_bounds := Rect2()
+
+var tsunami_active := false
+var tsunami_windup_timer := 0.0
+var tsunami_front_y := 0.0
+var tsunami_speed := 155.0
+var tsunami_hit_player := false
+
+const TSUNAMI_WINDUP := 3.0
+const TSUNAMI_SAFE_ZONE_HEIGHT := 76.0
+const TSUNAMI_HIT_WIDTH := 24.0
 
 
 func setup(fish_type: FishType, area: Rect2) -> void:
@@ -34,11 +72,9 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 
 	super.setup(fish_type, area)
 
-	# Slightly increased boss health.
 	max_hp = 18
 	hp = max_hp
 
-	# Boss attack timing.
 	attack_every = 2.2
 	windup_time = 0.8
 	charge_speed = 210.0
@@ -52,6 +88,11 @@ func setup(fish_type: FishType, area: Rect2) -> void:
 	$CollisionShape2D.shape = shape
 
 	queue_redraw()
+
+
+# Called by fight_arena.gd after the arena boundaries are calculated.
+func set_arena_bounds(bounds: Rect2) -> void:
+	arena_bounds = bounds
 
 
 # --------------------------------------------------
@@ -75,6 +116,21 @@ func _physics_process(delta: float) -> void:
 
 	_update_visual_effects(delta)
 	_update_bubbles(delta)
+	_update_tsunami(delta)
+
+	# Dazed boss cannot move or attack.
+	if dazed_timer > 0.0:
+		dazed_timer -= delta
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
+
+	# Shield phases still allow the boss to attack.
+	if shield_phase_active:
+		shield_phase_timer -= delta
+
+		if shield_phase_timer <= 0.0:
+			_finish_shield_phase()
 
 	if hurt_timer > 0.0:
 		hurt_timer -= delta
@@ -108,6 +164,9 @@ func _physics_process(delta: float) -> void:
 					elif attack_kind == "splash":
 						_start_splash()
 
+					elif attack_kind == "tsunami":
+						_start_tsunami()
+
 		State.CHARGE:
 			_charge()
 
@@ -131,7 +190,6 @@ func _swim(delta: float) -> void:
 
 	if swim_timer <= 0.0 or position.distance_to(swim_target) < 4.0:
 
-		# Keep the boss's swimming targets away from the edges.
 		swim_target.x = randf_range(
 			swim_area.position.x + 8.0,
 			swim_area.end.x - 8.0
@@ -154,7 +212,6 @@ func _swim(delta: float) -> void:
 				swim_area.end.y - 8.0
 			)
 
-		# Reset the destination timer after choosing a new destination.
 		swim_timer = randf_range(
 			swim_pick_min,
 			swim_pick_max
@@ -196,7 +253,6 @@ func _choose_attack() -> void:
 
 	var possible_attacks: Array[String] = []
 
-	# Close range: all three attacks are possible.
 	if distance < 68.0:
 
 		possible_attacks = [
@@ -205,7 +261,6 @@ func _choose_attack() -> void:
 			"bubbles"
 		]
 
-	# Medium range: charge or bubble attacks.
 	elif distance < 145.0:
 
 		possible_attacks = [
@@ -214,7 +269,6 @@ func _choose_attack() -> void:
 			"bubbles"
 		]
 
-	# Long range: prioritize bubble attacks.
 	else:
 
 		possible_attacks = [
@@ -223,17 +277,32 @@ func _choose_attack() -> void:
 			"charge"
 		]
 
-	# Enraged boss has more unpredictable attacks.
 	if enraged and distance < 100.0:
 		possible_attacks.append("splash")
 		possible_attacks.append("charge")
 		possible_attacks.append("bubbles")
 
-	# Avoid repeating the exact same attack whenever possible.
+	# During shield phases, increase attack variety and frequency.
+	if shield_phase_active:
+		possible_attacks.append("bubbles")
+		possible_attacks.append("bubbles")
+
+		if shield_phase_index >= 2:
+			possible_attacks.append("splash")
+			possible_attacks.append("charge")
+
+	# The evolved boss can occasionally use the tsunami.
+	if evolved and not tsunami_active and tsunami_windup_timer <= 0.0:
+		possible_attacks.append("tsunami")
+		possible_attacks.append("tsunami")
+
 	var available_attacks := possible_attacks.duplicate()
 
 	if available_attacks.size() > 1:
 		available_attacks.erase(last_attack_kind)
+
+	if available_attacks.is_empty():
+		available_attacks = possible_attacks
 
 	attack_kind = available_attacks[
 		randi_range(0, available_attacks.size() - 1)
@@ -252,8 +321,16 @@ func _choose_attack() -> void:
 		"splash":
 			warning_text_boss = "MEGA SPLASH!"
 
-	# Shorter warning when enraged.
-	if enraged:
+		"tsunami":
+			warning_text_boss = "TSUNAMI!"
+
+	charge_hit_player = false
+
+	if shield_phase_active:
+		windup_time = 0.55 if shield_phase_index == 1 else 0.35
+	elif evolved:
+		windup_time = 0.35
+	elif enraged:
 		windup_time = 0.4
 	else:
 		windup_time = 0.8
@@ -291,6 +368,7 @@ func _charge() -> void:
 		var hit := get_slide_collision(i).get_collider()
 
 		if hit is Player:
+			charge_hit_player = true
 			hit.take_damage()
 
 			_finish_charge()
@@ -322,6 +400,25 @@ func _finish_charge() -> void:
 		4.0
 	)
 
+	velocity = Vector2.ZERO
+
+	if not charge_hit_player:
+
+		# A missed charge leaves the boss open for two seconds.
+		dazed_timer = 2.0
+
+		_spawn_burst(
+			global_position,
+			18,
+			Color(1.0, 0.9, 0.35),
+			15.0,
+			65.0,
+			2.0,
+			5.0
+		)
+
+		print("Boss missed its charge and is dazed!")
+
 	_set_state(State.REST)
 
 
@@ -348,7 +445,6 @@ func _fire_bubbles() -> void:
 		5.0
 	)
 
-	# Wider five-bubble spread instead of three.
 	var spread_angles := [
 		-0.55,
 		-0.27,
@@ -369,8 +465,7 @@ func _fire_bubbles() -> void:
 			"size": randf_range(5.0, 8.0)
 		})
 
-	# Enraged boss fires an additional wave.
-	if enraged:
+	if enraged or shield_phase_active or evolved:
 
 		for angle in [-0.4, 0.0, 0.4]:
 
@@ -379,6 +474,21 @@ func _fire_bubbles() -> void:
 			bubbles.append({
 				"position": global_position + shot_dir * 24.0,
 				"velocity": shot_dir * BUBBLE_SPEED * 1.2,
+				"life": 3.0,
+				"trail_timer": 0.0,
+				"size": randf_range(6.0, 9.0)
+			})
+
+	# Second shield phase and evolved form fire an extra spread.
+	if shield_phase_index >= 2 or evolved:
+
+		for angle in [-0.65, 0.0, 0.65]:
+
+			var shot_dir := direction.rotated(angle)
+
+			bubbles.append({
+				"position": global_position + shot_dir * 24.0,
+				"velocity": shot_dir * BUBBLE_SPEED * 1.35,
 				"life": 3.0,
 				"trail_timer": 0.0,
 				"size": randf_range(6.0, 9.0)
@@ -466,7 +576,6 @@ func _start_splash() -> void:
 		5.0
 	)
 
-	# Existing earthquake effect.
 	_shake_camera(11.0)
 
 	_set_state(State.REST)
@@ -510,14 +619,343 @@ func _update_splash(delta: float) -> void:
 
 
 # --------------------------------------------------
+# SHIELD PHASES
+# --------------------------------------------------
+
+func _start_shield_phase(phase_number: int) -> void:
+
+	shield_phase_active = true
+	shield_phase_index = phase_number
+	shield_phase_timer = SHIELD_PHASE_DURATION
+
+	velocity = Vector2.ZERO
+	bubbles.clear()
+	splash_active = false
+
+	# Make the boss attack more frequently during the survival challenge.
+	if phase_number == 1:
+		attack_every = 0.95
+	else:
+		attack_every = 0.65
+
+	attack_timer = 0.5
+	windup_time = 0.4
+
+	_set_state(State.REST)
+
+	_spawn_burst(
+		global_position,
+		45,
+		Color(0.25, 0.8, 1.0),
+		25.0,
+		115.0,
+		3.0,
+		7.0
+	)
+
+	_shake_camera(8.0)
+
+	print("Boss shield phase ", phase_number, " started!")
+
+
+func _finish_shield_phase() -> void:
+
+	shield_phase_active = false
+
+	# The second shield ending immediately triggers the final evolution.
+	if shield_phase_index >= 2 and not evolved:
+		_start_evolution()
+		return
+
+	attack_every = 1.5 if evolved else 2.2
+	attack_timer = 0.6
+
+	_set_state(State.REST)
+
+	_spawn_burst(
+		global_position,
+		55,
+		Color(0.4, 0.9, 1.0),
+		35.0,
+		160.0,
+		3.0,
+		8.0
+	)
+
+	_shake_camera(9.0)
+
+	print("Boss shield phase completed!")
+
+
+# --------------------------------------------------
+# EVOLUTION AND HEALTH LOCKING
+# --------------------------------------------------
+
+func take_hit(damage: int) -> void:
+
+	if damage <= 0:
+		return
+
+	# The boss cannot take damage while its shield is active.
+	if shield_phase_active:
+		return
+
+	var next_hp := hp - damage
+
+	# First shield phase: lock at approximately 60%.
+	if shield_phase_index == 0 and next_hp <= FIRST_SHIELD_HP:
+
+		var damage_to_threshold := hp - FIRST_SHIELD_HP
+
+		if damage_to_threshold > 0:
+			super.take_hit(damage_to_threshold)
+
+		hurt_timer = 0.0
+		_start_shield_phase(1)
+		return
+
+	# Second shield phase: lock at approximately 30%.
+	if shield_phase_index == 1 and next_hp <= SECOND_SHIELD_HP:
+
+		var damage_to_threshold := hp - SECOND_SHIELD_HP
+
+		if damage_to_threshold > 0:
+			super.take_hit(damage_to_threshold)
+
+		hurt_timer = 0.0
+		_start_shield_phase(2)
+		return
+
+	# Evolution begins at approximately 10% as a fallback.
+	if not evolved and next_hp <= EVOLUTION_HP:
+
+		var damage_to_threshold := hp - EVOLUTION_HP
+
+		if damage_to_threshold > 0:
+			super.take_hit(damage_to_threshold)
+
+		hurt_timer = 0.0
+		_start_evolution()
+		return
+
+	super.take_hit(damage)
+	hurt_timer = 0.0
+
+	# Keep the existing enraged transition at 50%.
+	if not enraged and hp * 2 <= max_hp:
+
+		enraged = true
+
+		attack_every *= 0.65
+		windup_time = 0.4
+		charge_speed *= 1.2
+
+		_spawn_burst(
+			global_position,
+			40,
+			Color(1.0, 0.15, 0.2),
+			30.0,
+			130.0,
+			3.0,
+			7.0
+		)
+
+		_shake_camera(7.0)
+
+		print("BOSS ENRAGED!")
+
+
+func _start_evolution() -> void:
+
+	if evolved:
+		return
+
+	evolved = true
+	enraged = true
+
+	# Make the boss darker purple.
+	sprite.modulate = Color(0.48, 0.25, 0.55)
+
+	# Increase attack speed and aggression.
+	attack_every = 1.15
+	windup_time = 0.35
+	charge_speed = 285.0
+
+	# Give the boss a moment before its first evolved attack.
+	attack_timer = 1.0
+
+	# Clear any remaining shield effects.
+	shield_phase_active = false
+	bubbles.clear()
+	splash_active = false
+
+	_set_state(State.REST)
+
+	# Dramatic evolution effect.
+	_spawn_burst(
+		global_position,
+		75,
+		Color(1.0, 0.08, 0.12),
+		35.0,
+		175.0,
+		3.0,
+		9.0
+	)
+
+	_spawn_burst(
+		global_position,
+		55,
+		Color(0.55, 0.15, 0.8),
+		25.0,
+		140.0,
+		3.0,
+		8.0
+	)
+
+	_shake_camera(13.0)
+
+	print("BOSS EVOLVED! TSUNAMI UNLOCKED!")
+
+
+# --------------------------------------------------
+# TSUNAMI ATTACK
+# --------------------------------------------------
+
+func _get_tsunami_safe_zone() -> Rect2:
+	# A wide, clearly marked strip along the bottom of the arena.
+	# The inset keeps the outline visible inside the arena walls.
+	var zone_margin := 8.0
+	var zone_height := minf(TSUNAMI_SAFE_ZONE_HEIGHT, arena_bounds.size.y * 0.28)
+
+	return Rect2(
+		Vector2(
+			arena_bounds.position.x + zone_margin,
+			arena_bounds.end.y - zone_height
+		),
+		Vector2(
+			maxf(arena_bounds.size.x - zone_margin * 2.0, 1.0),
+			zone_height
+		)
+	)
+
+
+func _start_tsunami() -> void:
+
+	if arena_bounds.size == Vector2.ZERO:
+		_set_state(State.REST)
+		return
+
+	tsunami_active = true
+	tsunami_windup_timer = TSUNAMI_WINDUP
+	tsunami_front_y = arena_bounds.position.y
+	tsunami_hit_player = false
+
+	warning_text_boss = "GET TO THE SAFE ZONE!"
+
+	_spawn_burst(
+		global_position,
+		35,
+		Color(1.0, 0.15, 0.2),
+		20.0,
+		95.0,
+		3.0,
+		7.0
+	)
+
+	_shake_camera(8.0)
+
+	_set_state(State.REST)
+
+
+func _update_tsunami(delta: float) -> void:
+
+	if not tsunami_active:
+		return
+
+	# Keep the safe zone visible for the full warning countdown.
+	if tsunami_windup_timer > 0.0:
+
+		tsunami_windup_timer -= delta
+
+		if tsunami_windup_timer <= 0.0:
+			tsunami_front_y = arena_bounds.position.y
+			warning_text_boss = "TSUNAMI!"
+
+		queue_redraw()
+		return
+
+	var safe_zone := _get_tsunami_safe_zone()
+	var safe_zone_top := safe_zone.position.y
+	var previous_front := tsunami_front_y
+
+	# The wave stops at the top edge of the safe zone.
+	tsunami_front_y = minf(
+		tsunami_front_y + tsunami_speed * delta,
+		safe_zone_top
+	)
+
+	# Damage only players caught by the wave outside the marked safe zone.
+	if target and not tsunami_hit_player:
+
+		var player_position := target.global_position
+		var player_is_safe := safe_zone.has_point(player_position)
+
+		var wave_reached_player := (
+			player_position.y >= previous_front - TSUNAMI_HIT_WIDTH
+			and player_position.y <= tsunami_front_y + TSUNAMI_HIT_WIDTH
+		)
+
+		if wave_reached_player and not player_is_safe:
+
+			target.take_damage()
+			tsunami_hit_player = true
+
+			_spawn_burst(
+				player_position,
+				30,
+				Color(0.35, 0.8, 1.0),
+				35.0,
+				125.0,
+				3.0,
+				8.0
+			)
+
+			_shake_camera(8.0)
+
+	# Once the wave reaches the safe zone, the player is protected there.
+	if tsunami_front_y >= safe_zone_top:
+		tsunami_active = false
+		warning_text_boss = ""
+
+		_spawn_burst(
+			Vector2(
+				arena_bounds.get_center().x,
+				safe_zone_top
+			),
+			35,
+			Color(0.4, 0.85, 1.0),
+			25.0,
+			100.0,
+			3.0,
+			7.0
+		)
+
+		# Brief recovery opening after the tsunami.
+		attack_timer = 1.5
+		_set_state(State.REST)
+
+	queue_redraw()
+
+
+# --------------------------------------------------
 # CAMERA EARTHQUAKE
 # --------------------------------------------------
 
 func _shake_camera(strength: float = 11.0) -> void:
 
-	if AccessibilityMenu.reduce_motion:  # the player turned off screen shake in the Esc menu
+	if AccessibilityMenu.reduce_motion:
 		return
-	
+
 	var camera := get_viewport().get_camera_2d()
 
 	if camera == null:
@@ -643,39 +1081,6 @@ func _update_visual_effects(delta: float) -> void:
 
 
 # --------------------------------------------------
-# BOSS HEALTH AND ENRAGED PHASE
-# --------------------------------------------------
-
-func take_hit(damage: int) -> void:
-
-	super.take_hit(damage)
-
-	hurt_timer = 0.0
-
-	if not enraged and hp * 2 <= max_hp:
-
-		enraged = true
-
-		attack_every *= 0.65
-		windup_time = 0.4
-		charge_speed *= 1.2
-
-		_spawn_burst(
-			global_position,
-			40,
-			Color(1.0, 0.15, 0.2),
-			30.0,
-			130.0,
-			3.0,
-			7.0
-		)
-
-		_shake_camera(7.0)
-
-		print("BOSS ENRAGED!")
-
-
-# --------------------------------------------------
 # DRAWING ALL BOSS EFFECTS
 # --------------------------------------------------
 
@@ -706,6 +1111,101 @@ func _draw() -> void:
 			2.0
 		)
 
+	# EVOLVED RED EYES.
+	if evolved:
+
+		var eye_pulse := 1.0 + sin(anim_time * 15.0) * 0.25
+
+		var eye_y := -5.0
+		var eye_x := -13.0 if sprite.flip_h else 13.0
+
+		for side in [-1.0, 1.0]:
+
+			var eye_position := Vector2(
+				eye_x,
+				eye_y + side * 5.0
+			)
+
+			draw_circle(
+				eye_position,
+				5.5 * eye_pulse,
+				Color(1.0, 0.0, 0.05, 0.25)
+			)
+
+			draw_circle(
+				eye_position,
+				2.5,
+				Color(1.0, 0.05, 0.08)
+			)
+
+			draw_circle(
+				eye_position,
+				1.0,
+				Color(1.0, 0.85, 0.8)
+			)
+
+	# SHIELD BUBBLE.
+	if shield_phase_active:
+
+		var bubble_pulse := sin(anim_time * 5.0) * 2.4
+		var bubble_radius := 46.0 + bubble_pulse
+
+		draw_circle(
+			Vector2.ZERO,
+			bubble_radius + 6.0,
+			Color(0.25, 0.75, 1.0, 0.08)
+		)
+
+		draw_circle(
+			Vector2.ZERO,
+			bubble_radius,
+			Color(0.25, 0.75, 1.0, 0.13)
+		)
+
+		draw_arc(
+			Vector2.ZERO,
+			bubble_radius,
+			0.0,
+			TAU,
+			64,
+			Color(0.35, 0.85, 1.0, 0.85),
+			4.0
+		)
+
+		draw_arc(
+			Vector2(-4, -4),
+			bubble_radius - 6.0,
+			-2.7,
+			-0.7,
+			32,
+			Color(0.9, 1.0, 1.0, 0.75),
+			3.0
+		)
+
+		draw_circle(
+			Vector2(-24, -24),
+			4.0,
+			Color(1.0, 1.0, 1.0, 0.85)
+		)
+
+		draw_circle(
+			Vector2(24, 16),
+			2.6,
+			Color(0.75, 0.95, 1.0, 0.8)
+		)
+
+		var shield_label := "SHIELD PHASE " + str(shield_phase_index)
+
+		draw_string(
+			ThemeDB.fallback_font,
+			Vector2(-45, -65),
+			shield_label,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			90,
+			9,
+			Color(0.65, 0.95, 1.0)
+		)
+
 	# BOSS HEALTH BAR.
 	draw_rect(
 		Rect2(-25, -37, 50, 7),
@@ -718,7 +1218,7 @@ func _draw() -> void:
 	)
 
 	# ATTACK WARNING.
-	if state == State.WINDUP:
+	if state == State.WINDUP or tsunami_active:
 
 		var pulse := 1.0 + sin(anim_time * 18.0) * 0.15
 
@@ -737,10 +1237,12 @@ func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var warning_pos := Vector2(-50, -59)
 
+		var warning := ("GET TO SAFE ZONE!" if tsunami_windup_timer > 0.0 else "TSUNAMI!") if tsunami_active else warning_text_boss
+
 		draw_string_outline(
 			font,
 			warning_pos,
-			warning_text_boss,
+			warning,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			100,
 			10,
@@ -751,11 +1253,140 @@ func _draw() -> void:
 		draw_string(
 			font,
 			warning_pos,
-			warning_text_boss,
+			warning,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			100,
 			10,
-			Color(1.0, 0.85, 0.25)
+			Color(1.0, 0.3, 0.25) if evolved else Color(1.0, 0.85, 0.25)
+		)
+
+	# TSUNAMI SAFE ZONE AND WAVE.
+	if tsunami_active and arena_bounds.size != Vector2.ZERO:
+
+		var arena_start := to_local(arena_bounds.position)
+		var arena_end := to_local(arena_bounds.end)
+		var safe_zone_global := _get_tsunami_safe_zone()
+		var safe_zone_local := Rect2(
+			to_local(safe_zone_global.position),
+			safe_zone_global.size
+		)
+
+		var left := arena_start.x
+		var right := arena_end.x
+		var safe_zone_pulse := 0.5 + sin(anim_time * 8.0) * 0.15
+
+		# Filled turquoise area makes the safe zone impossible to miss.
+		draw_rect(
+			safe_zone_local,
+			Color(0.1, 0.95, 0.65, 0.22 + safe_zone_pulse * 0.12)
+		)
+
+		# Bright top, bottom, and side borders.
+		draw_rect(
+			safe_zone_local,
+			Color(0.35, 1.0, 0.78, 0.95),
+			false,
+			4.0
+		)
+
+		draw_line(
+			safe_zone_local.position,
+			safe_zone_local.position + Vector2(safe_zone_local.size.x, 0.0),
+			Color(0.85, 1.0, 0.9, 1.0),
+			5.0
+		)
+
+		# Instructions stay visible while the player moves into the zone.
+		var safe_label := "SAFE ZONE - GET HERE!"
+		draw_string_outline(
+			ThemeDB.fallback_font,
+			Vector2(
+				safe_zone_local.position.x,
+				safe_zone_local.position.y + safe_zone_local.size.y * 0.58
+			),
+			safe_label,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			safe_zone_local.size.x,
+			13,
+			3,
+			Color(0.02, 0.12, 0.1, 1.0)
+		)
+		draw_string(
+			ThemeDB.fallback_font,
+			Vector2(
+				safe_zone_local.position.x,
+				safe_zone_local.position.y + safe_zone_local.size.y * 0.58
+			),
+			safe_label,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			safe_zone_local.size.x,
+			13,
+			Color(0.85, 1.0, 0.92, 1.0)
+		)
+
+		# During the three-second warning, show the safe zone but hold the wave.
+		if tsunami_windup_timer <= 0.0:
+
+			var wave_y := to_local(Vector2(0.0, tsunami_front_y)).y
+			var wave_color := Color(0.12, 0.55, 0.95, 0.75)
+
+			draw_rect(
+				Rect2(
+					left,
+					wave_y - 22.0,
+					right - left,
+					44.0
+				),
+				wave_color
+			)
+
+			draw_line(
+				Vector2(left, wave_y),
+				Vector2(right, wave_y),
+				Color(0.75, 0.95, 1.0, 0.95),
+				6.0
+			)
+
+			for x in range(int(left), int(right), 24):
+
+				var foam_y := wave_y + sin(float(x) * 0.06 + anim_time * 8.0) * 7.0
+
+				draw_circle(
+					Vector2(float(x), foam_y),
+					5.0,
+					Color(0.85, 1.0, 1.0, 0.85)
+				)
+
+	# MISSED-CHARGE DAZE EFFECT.
+	if dazed_timer > 0.0:
+
+		var daze_pulse := sin(anim_time * 14.0) * 3.0
+
+		for i in range(3):
+
+			var swirl_center := Vector2(
+				-17.0 + float(i) * 17.0,
+				-34.0 + daze_pulse
+			)
+
+			draw_arc(
+				swirl_center,
+				5.0 + float(i),
+				anim_time * 5.0,
+				anim_time * 5.0 + PI * 1.5,
+				24,
+				Color(1.0, 0.9, 0.35),
+				2.0
+			)
+
+		draw_string(
+			ThemeDB.fallback_font,
+			Vector2(-25, -47),
+			"DAZED!",
+			HORIZONTAL_ALIGNMENT_CENTER,
+			50,
+			9,
+			Color(1.0, 0.9, 0.35)
 		)
 
 	# THREE EXPANDING SPLASH RINGS.
