@@ -17,6 +17,7 @@ signal fishing_finished(success: bool, fish: FishType, value: int)
 @onready var sfx_catch: AudioStreamPlayer = %SFXC
 @onready var sfx_fail: AudioStreamPlayer = %SFXF
 @onready var burst: GPUParticles2D = %ParticleBurst
+@onready var bite_cue: Label = $Control/BiteCue
 
 const BASE_BAR_HEIGHT := 20.0
 const BASE_HOOK_WINDOW := 0.6
@@ -148,6 +149,7 @@ func _physics_process(delta: float):
 func _prompt_hook():
 	_state = STATE.HOOK
 	_hook_window = BASE_HOOK_WINDOW * rod.hook_window_mult
+	bite_cue.show()
 	
 	flash_node(catch_area, 0.12)
 	_punch_ui(root_ui, 1.05, 0.08)
@@ -155,6 +157,7 @@ func _prompt_hook():
 	
 func _fail(_why: String):
 	_state = STATE.END
+	bite_cue.hide()
 	print("fail : " + _why)
 	
 	sfx_fail.play()
@@ -181,6 +184,7 @@ func _success():
 	
 func _on_hook():
 	_state = STATE.PLAY
+	bite_cue.hide()
 	if _treasure_active:
 		_spawn_treasure()
 	_progress_val = 20.0
