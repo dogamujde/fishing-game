@@ -33,6 +33,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	GameState.input_device_changed.connect(queue_redraw)
 
 
 func _layout() -> void:
@@ -73,7 +74,10 @@ func _draw() -> void:
 	draw_string(body_font, Vector2(166, 118), "+%d" % _fight_xp, HORIZONTAL_ALIGNMENT_RIGHT, 68, 8, accent if _won else SECONDARY)
 	draw_rect(RETURN_BUTTON, accent)
 	draw_rect(RETURN_BUTTON.grow(-1.0), Color("#314b4f"))
-	var button_text := "E  Return to Main Menu" if _boss_victory else "E  Return to map"
+	var destination := "main menu" if _boss_victory else "map"
+	var button_text := "%s to return to %s" % [
+		GameState.interact_button_text(), destination
+	]
 	_draw_centered(button_text, 138, body_font, 8, INK)
 
 

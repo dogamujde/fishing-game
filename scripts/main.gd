@@ -32,9 +32,10 @@ func _ready() -> void:  # runs once when the game starts
 	GameState.leveled_up.connect(_on_leveled_up)
 	if not GameState.intro_done:  # the map reloads after every fight, so only show these once
 		GameState.intro_done = true
-		TextBox.show_message("Welcome! Press E to read the next tip.")  # intro tips, shown one at a time
-		TextBox.show_message("Walk around with WASD or the arrow keys.")  # how to move
-		TextBox.show_message("When you're next to the water, press E to fish.")  # how to fish
+		TextBox.show_message("Welcome! Press {interact} to read the next tip.")  # intro tips, shown one at a time
+		TextBox.show_message("Walk around with {move}.")
+		#TextBox.show_message("Walk around with WASD or the arrow keys.")  # how to move
+		TextBox.show_message("When you're next to the water, press {interact} to fish.")  # how to fish
 		TextBox.show_message("Every fish you catch gives you XP. Get enough XP and you'll level up!")  # how XP works
 	if GameState.current_map != GameState.MAP_SCENE:  # only in the new world
 		TextBox.show_tip_once("new_world", "Welcome to the new world! The fish here are tougher but give more XP. The boss unlocks at level 5.")

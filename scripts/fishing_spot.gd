@@ -41,6 +41,8 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	fishing_requested.connect(_start_fishing)
 	_place_bubble_on_water.call_deferred()
+	GameState.input_device_changed.connect(_update_fishing_prompt)
+	_update_fishing_prompt()
 
 
 func _place_bubble_on_water() -> void:
@@ -123,3 +125,6 @@ func _on_fishing_finished(success: bool, fish: FishType, value: int, game: Node,
 	player.can_move = true
 	finish_fishing()  # hides the bubble until the spot respawns
 	fishing_done.emit(success, fish, value)
+	
+func _update_fishing_prompt() -> void:
+	fish_prompt.text = "Press %s to fish" % GameState.interact_button_text()

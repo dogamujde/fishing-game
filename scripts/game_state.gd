@@ -2,6 +2,9 @@ extends Node
 
 signal xp_changed(current_xp: int, needed_xp: int)
 signal leveled_up(new_level: int)  # sent when the player reaches a new level
+signal input_device_changed 
+
+var using_controller := false
 
 const XP_PER_LEVEL: int = 100  # each level needs this much more XP than the last one
 const MAP_SCENE := "res://scenes/main.tscn"
@@ -19,6 +22,29 @@ var _pending_fight_xp: int = 0
 
 var minimap_visible: bool = true
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _input(event: InputEvent) -> void:
+	track_input_device(event)
+
+
+func track_input_device(event: InputEvent) -> void:
+	var controller := using_controller
+
+	if event is InputEventJoypadButton and event.pressed:
+		controller = true
+	elif event is InputEventJoypadMotion and absf(event.axis_value) >= 0.5:
+		controller = true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		controller = false
+	elif event is InputEventMouseButton and event.pressed:
+		controller = false
+
+	if controller != using_controller:
+		using_controller = controller
+		input_device_changed.emit()
 
 func get_xp_needed() -> int:  # how much XP the current level needs
 	return XP_PER_LEVEL * level
@@ -77,3 +103,6 @@ func has_level(required: int) -> bool:
 # same locked message everywhere so it reads the same
 func level_lock_message(required: int) -> String:
 	return "You need to be level " + str(required) + " to go here. You are level " + str(level) + "."
+	
+func interact_button_text() -> String:
+	return "A / ✕" if using_controller else "E"

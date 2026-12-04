@@ -10,7 +10,12 @@ const ACTIONS := {  # action name from the Input Map, then the name players see
 	"dodge": "Dodge",
 	"toggle_minimap": "Toggle minimap",
 }
-
+const CONTROLLER_LABELS := {
+	"interact": "A / ✕",
+	"action": "RB / R1",
+	"dodge": "B / ○",
+	"toggle_minimap": "Y / △",
+}
 var reduce_motion := false  # other scripts check this before they shake the screen
 
 @onready var panel: PanelContainer = $PanelContainer
@@ -28,7 +33,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", _box_style(Color("#F4E5C2"), 2, 8))
 	rows.add_theme_constant_override("separation", 3)
 	rows.add_child(_make_label("Accessibility", 10))
-	var move_row := _make_row("Move")
+	var move_row := _make_row("Move (Stick / D-pad)")
 	for action in MOVE_ACTIONS:  # one small key for each direction
 		var key := _make_key_button(action)
 		key.custom_minimum_size = Vector2(16, 0)
@@ -44,7 +49,7 @@ func _ready() -> void:
 	motion_button.toggled.connect(_on_reduce_motion_toggled.bind(motion_button))
 	motion_row.add_child(motion_button)
 	rows.add_child(motion_row)
-	var close_button := _make_button("Close (Esc)")
+	var close_button := _make_button("Close (Esc / Menu / Options)")
 	close_button.pressed.connect(close)
 	rows.add_child(close_button)
 	panel.size = Vector2(176, 0)  # fixed width, and the height grows to fit the rows
@@ -91,8 +96,17 @@ func _make_button(text: String) -> Button:  # a white button with a dark border
 	return button
 
 
-func _make_key_button(action: String) -> Button:  # a key showing the action's current key
-	return _make_button(_key_name(action))
+func _make_key_button(action: String) -> Button:
+	var keyboard_text := _key_name(action)
+	var controller_text: String = CONTROLLER_LABELS.get(action, "")
+	var button_text := keyboard_text
+
+	if not controller_text.is_empty():
+		button_text += "  |  " + controller_text
+
+	var key := _make_button(button_text)
+	key.focus_mode = Control.FOCUS_NONE
+	return key
 
 
 func _key_name(action: String) -> String:  # the first key set for an action, like "W"

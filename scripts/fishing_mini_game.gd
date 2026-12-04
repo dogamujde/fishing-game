@@ -56,7 +56,9 @@ func _ready():
 		return
 		
 	_set_defaults()
-	TextBox.show_tip_once("hook", "Wait for a bite. When the bar flashes and you hear the hook sound, press Space to hook the fish!")
+	GameState.input_device_changed.connect(_update_bite_cue)
+	_update_bite_cue()
+	TextBox.show_tip_once("hook", "Wait for a bite. When the bar flashes and you hear the hook sound, press {hook} to hook the fish!")
 
 func _unhandled_input(event):
 	if _state == STATE.HOOK:
@@ -190,7 +192,7 @@ func _on_hook():
 	_progress_val = 20.0
 	_time_freeze(0.06 * rod.hit_freeze_mult)
 	_shake(6.0, 0.18)
-	TextBox.show_tip_once("reel", "Hold Space to raise the green bar and let go to drop it. Keep the fish inside the green bar until the meter on the right fills up!")
+	TextBox.show_tip_once("reel", "Hold {hook} to raise the green bar and let go to drop it. Keep the fish inside the green bar until the meter on the right fills up!")
 	
 func _rng_bite_time() -> float:
 	return max(0.25, fish.bite_time_avg + randf_range(-fish.bite_time_variance, fish.bite_time_variance))
@@ -311,3 +313,7 @@ func _time_freeze(seconds: float):
 	Engine.time_scale = 0.0
 	await get_tree().create_timer(seconds, true, true ,true).timeout
 	Engine.time_scale = 1.0
+
+func _update_bite_cue() -> void:
+	var hook_button := "A / ✕" if GameState.using_controller else "Space"
+	bite_cue.text = "BITE!  %s to hook" % hook_button

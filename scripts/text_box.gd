@@ -6,6 +6,7 @@ const TEXT_COLOR := Color(0.15, 0.15, 0.25)
 
 var queue: Array[Dictionary] = []
 var seen_tips: Dictionary = {}  # ids of tutorial tips the player has already seen
+var current_tip_text := ""
 
 @onready var panel: PanelContainer = $PanelContainer  # the white box
 @onready var label: Label = $PanelContainer/Content/Label
@@ -37,6 +38,7 @@ func _ready() -> void:  # runs once when the game starts
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		preview.custom_minimum_size = Vector2(0, 72)
 		preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	GameState.input_device_changed.connect(_refresh_tip_text)
 	hide()
 
 
@@ -61,7 +63,8 @@ func _show_next() -> void:
 		return
 
 	var page: Dictionary = queue.pop_front()
-	label.text = page["text"]
+	current_tip_text = page["text"]
+	_refresh_tip_text()
 	warning_image.texture = page["warning"]
 	attack_image.texture = page["attack"]
 
@@ -78,3 +81,12 @@ func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		_show_next()
+
+func _refresh_tip_text() -> void:
+	var controller: bool = GameState.using_controller
+	label.text = current_tip_text \
+		.replace("{interact}", "A / ✕" if controller else "E") \
+		.replace("{hook}", "A / ✕" if controller else "Space") \
+		.replace("{attack}", "RB / R1" if controller else "J") \
+		.replace("{dodge}", "B / ○" if controller else "Space") \
+		.replace("{move}", "the left stick or D-pad" if controller else "WASD or the arrow keys")

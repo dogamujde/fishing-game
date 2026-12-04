@@ -42,7 +42,7 @@ func _ready() -> void:
 	if fish_type.is_boss:
 		_play_boss_intro(camera)
 	else:
-		TextBox.show_tip_once("fight", "Fight! Walk up to the fish and press J to attack. When a ! shows over the fish, it's about to charge, so press Space to dash out of the way.")
+		TextBox.show_tip_once("fight", "Fight! Walk up to the fish and press {attack} to attack. When a ! shows over the fish, it's about to charge, so press {dodge} to dash out of the way.")
 
 func _process(_delta: float) -> void:
 	var full_cooldown := maxf(player.dodge_time + player.dodge_cooldown, 0.001)
@@ -77,23 +77,23 @@ func _play_boss_intro(camera: Camera2D) -> void:
 	
 	TextBox.show_tip_once(
 		"codfather_intro",
-		"You've reached the Codfather. Watch for its three signature attacks. Press E to see what’s coming."
+		"You've reached the Codfather. Watch for its three signature attacks. Press {interact} to see what’s coming."
 	)
 	TextBox.show_tip_once(
 		"boss_charge",
-		"CHARGE! The Codfather will wind up then rush toward you. Get out of its path! Press E to continue.",
+		"CHARGE! The Codfather will wind up then rush toward you. Get out of its path! Press {interact} to continue.",
 		preload("res://assets/boss_tutorial/boss_charge_warning.png"),
 		preload("res://assets/boss_tutorial/boss_charge.png")
 	)
 	TextBox.show_tip_once(
 		"boss_bubbles",
-		"BUBBLE BARRAGE! The Codfather fires a spread of bubbles toward you. Watch for extra bubbles when it gets enraged! Press E to continue.",
+		"BUBBLE BARRAGE! The Codfather fires a spread of bubbles toward you. Watch for extra bubbles when it gets enraged! Press {interact} to continue.",
 		preload("res://assets/boss_tutorial/bubble_barrage_warning.png"),
 		preload("res://assets/boss_tutorial/bubble_barrage_shot.png")
 	)
 	TextBox.show_tip_once(
 		"boss_splash",
-		"MEGA SPLASH! The Codfather sends out a shockwave that expands in a ring. Keep your distance when you see it wind up! Press E to fight.",
+		"MEGA SPLASH! The Codfather sends out a shockwave that expands in a ring. Keep your distance when you see it wind up! Press {interact} to fight.",
 		preload("res://assets/boss_tutorial/mega_splash_warning.png"),
 		preload("res://assets/boss_tutorial/mega_splash_shot.png")
 	)
