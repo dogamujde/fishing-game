@@ -1,9 +1,12 @@
 [gd_scene format=3 uid="uid://qa3f1bcvhocq"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/player_detail.png" id="1_3vyb7"]
+[ext_resource type="Texture2D" uid="uid://cwgdal0wn6i7r" path="res://assets/sprites/player_detail.png" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://boolnxij83xsv" path="res://scripts/player.gd" id="1_g2els"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/player_fishing.tres" id="3_fishing"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/player_combat.tres" id="4_combat"]
+[ext_resource type="SpriteFrames" uid="uid://c5nae7wmk58xn" path="res://assets/sprites/player_fishing.tres" id="3_fishing"]
+[ext_resource type="SpriteFrames" uid="uid://b13437r10icd2" path="res://assets/sprites/player_combat.tres" id="4_combat"]
+[ext_resource type="AudioStream" uid="uid://djxs56twkw4j4" path="res://assets/playersfx/attack.wav" id="5_qlg0r"]
+[ext_resource type="AudioStream" uid="uid://c7uj2rx1lxmnn" path="res://assets/playersfx/dash.wav" id="6_tuyoq"]
+[ext_resource type="AudioStream" uid="uid://cg8pvxx1tbkro" path="res://assets/playersfx/hurt.mp3" id="7_fjrip"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yey6y"]
 size = Vector2(8, 6)
@@ -11,25 +14,32 @@ size = Vector2(8, 6)
 [sub_resource type="CircleShape2D" id="CircleShape2D_yey6y"]
 radius = 16.0
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_fjrip"]
+random_pitch = 1.0656005
+streams_count = 1
+stream_0/stream = ExtResource("5_qlg0r")
+
 [node name="Player" type="CharacterBody2D" unique_id=701080228]
 motion_mode = 1
 script = ExtResource("1_g2els")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2105009371]
-texture = ExtResource("1_3vyb7")
 scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_3vyb7")
 hframes = 3
 vframes = 3
 
-[node name="FishingSprite" type="AnimatedSprite2D" parent="."]
+[node name="FishingSprite" type="AnimatedSprite2D" parent="." unique_id=1565836244]
 visible = false
 scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("3_fishing")
+animation = &"back_cast"
 
-[node name="CombatSprite" type="AnimatedSprite2D" parent="."]
+[node name="CombatSprite" type="AnimatedSprite2D" parent="." unique_id=795292767]
 visible = false
 scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("4_combat")
+animation = &"back_attack"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=102967740]
 position = Vector2(0, 5)
@@ -41,5 +51,14 @@ shape = SubResource("RectangleShape2D_yey6y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=1188211419]
 shape = SubResource("CircleShape2D_yey6y")
+
+[node name="SFXAttack" type="AudioStreamPlayer" parent="." unique_id=969738330]
+stream = SubResource("AudioStreamRandomizer_fjrip")
+
+[node name="SFXDash" type="AudioStreamPlayer" parent="." unique_id=1454543912]
+stream = ExtResource("6_tuyoq")
+
+[node name="SFXHurt" type="AudioStreamPlayer" parent="." unique_id=1697463982]
+stream = ExtResource("7_fjrip")
 
 [connection signal="animation_finished" from="CombatSprite" to="." method="_on_combat_animation_finished"]
