@@ -159,8 +159,9 @@ func _fail(_why: String):
 	
 	sfx_fail.play()
 	_shake(5.0, 0.20)
-	
 	await get_tree().create_timer(0.2).timeout
+	if sfx_fail.playing:
+		await sfx_fail.finished
 	emit_signal("fishing_finished", false, fish, 0)	
 
 func _success():
@@ -177,6 +178,8 @@ func _success():
 		xp = int(round(fish.xp * TREASURE_XP_MULT))
 	
 	await get_tree().create_timer(0.25).timeout
+	if sfx_catch.playing:
+		await sfx_catch.finished
 	emit_signal("fishing_finished", true, fish, xp)
 	
 func _on_hook():

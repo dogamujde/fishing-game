@@ -43,6 +43,9 @@ var facing: Vector2 = Vector2.RIGHT
 @onready var attack_hitbox: Area2D = $AttackHitbox
 @onready var fishing_sprite: AnimatedSprite2D = $FishingSprite
 @onready var combat_sprite: AnimatedSprite2D = $CombatSprite
+@onready var sfx_attack: AudioStreamPlayer = $SFXAttack
+@onready var sfx_dash: AudioStreamPlayer = $SFXDash
+@onready var sfx_hurt: AudioStreamPlayer = $SFXHurt
 
 var fishing_direction: String
 
@@ -137,6 +140,7 @@ func _start_dodge() -> void:
 	cooldown_timer = dodge_time + dodge_cooldown
 	# half see-through so you can tell when you cant get hit
 	modulate.a = 0.5
+	sfx_dash.play()
 	_play_combat_animation("dodge", 0.15 / maxf(dodge_time, 0.001))
 
 func _end_dodge() -> void:
@@ -150,6 +154,7 @@ func _end_dodge() -> void:
 func _attack() -> void:
 	attack_timer = attack_cooldown
 	_play_combat_animation("attack")
+	sfx_attack.play()
 	print("attack")
 	# anything with a take_hit function gets hit, so davids fish just needs that function
 	for body in attack_hitbox.get_overlapping_bodies():
@@ -185,5 +190,6 @@ func take_damage() -> void:
 		print("dodged!")
 		return
 	hits_taken += 1
+	sfx_hurt.play()
 	print("player got hit, total hits: ", hits_taken)
 	got_hit.emit(hits_taken)
