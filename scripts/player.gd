@@ -17,6 +17,10 @@ extends CharacterBody2D
 @export var hit_grace_time: float = 0.6
 var grace_timer: float = 0.0
 
+# tiny freeze when a hit lands so it feels like it connected
+@export var hitstop_on_hit: float = 0.05
+@export var hitstop_on_hurt: float = 0.08
+
 # joseph can use hits_taken for the no hit bonus
 signal got_hit(total_hits: int)
 var hits_taken: int = 0
@@ -167,6 +171,7 @@ func _attack() -> void:
 	for body in attack_hitbox.get_overlapping_bodies():
 		if body != self and body.has_method("take_hit"):
 			body.take_hit(attack_damage)
+			_hitstop(hitstop_on_hit)
 
 
 func _play_combat_animation(action: String, playback_speed: float = 1.0) -> void:
@@ -198,5 +203,13 @@ func take_damage() -> void:
 		return
 	hits_taken += 1
 	grace_timer = hit_grace_time
+	_hitstop(hitstop_on_hurt)
 	print("player got hit, total hits: ", hits_taken)
 	got_hit.emit(hits_taken)
+	
+
+func _hitstop(duration: float) -> void:
+	# slow the whole game way down for a moment
+	Engine.time_scale = 0.05
+	# timer ignores time scale, and resets through Engine so it still works if the player gets freed when the fight ends
+	get_tree().create_timer(duration, true, false, true).timeout.connect(Engine.set.bind("time_scale", 1.0))
