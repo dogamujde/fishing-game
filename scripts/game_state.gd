@@ -1,15 +1,10 @@
-
 extends Node
 
 signal xp_changed(current_xp: int, needed_xp: int)
-
-signal leveled_up(new_level: int)
-
 signal leveled_up(new_level: int)  # sent when the player reaches a new level
 signal input_device_changed 
 
 var using_controller := false
-
 
 const XP_PER_LEVEL: int = 100
 const MAP_SCENE := "res://scenes/main.tscn"
@@ -113,4 +108,4 @@ func level_lock_message(required: int) -> String:
 	return "You need to be level " + str(required) + " to go here. You are level " + str(level) + "."
 	
 func interact_button_text() -> String:
-	return "A / ✕" if using_controller else "E"
+	return "A" if using_controller else "E"
