@@ -14,6 +14,7 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 [Proposal](https://docs.google.com/document/d/1Vo3jfIn40iUUgzy_OdEoX_dRGTt4u87O5IIyiQ03Peo/edit?tab=t.0#heading=h.m7k4pgdsz19u)
 
+[Playtesting Observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0)
 ## Gameplay Explanation ##
 
 **In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
