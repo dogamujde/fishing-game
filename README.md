@@ -89,8 +89,7 @@ One gap remains. Branch protection is off, so a failing check doesn't block a me
 
 Teammates wrote the code on their own branches. I ran the process, reviewed and merged pull requests, resolved conflicts, made the PR #28 fix branch, and set up the workflow, the itch.io page and its API key secret.
 
-I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process. It also helped facilitate the creation of the itch.io workflow.
-
+I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process, including test-merging Joseph's branch on a copy to find the overwrite. It also helped write the itch.io workflow and its script check. I decided how to handle Joseph's branch, ran every Git command myself, reviewed the workflow's pull request before merging it, set up the itch.io page and its secret, and verified the account and re-ran the job.
 
 #### Supporting Evidence
 - https://github.com/dogamujde/fishing-game/pull/28 - The fix branch for Joseph's work, whose file list shows no changes to the fish files.
