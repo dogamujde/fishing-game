@@ -46,6 +46,7 @@ func setup(map_area: MapArea, map_player: Player) -> void:
 	for node in area.get_children():
 		if node is FishingSpot:
 			spots.append(node)
+			node.cooldown_changed.connect(queue_redraw)
 		elif node is LevelGate:
 			gates.append(node)
 	for node in area.ground.get_children():
@@ -59,6 +60,7 @@ func setup(map_area: MapArea, map_player: Player) -> void:
 	offset_bottom = frame_size.y + MARGIN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	visible = GameState.minimap_visible
 	queue_redraw()
 
 
@@ -89,6 +91,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ONE, frame_size - Vector2(2, 2)), BORDER)
 	draw_texture_rect(terrain, map_rect, false)
 	for spot in spots:
+		if spot.state == FishingSpot.MarkerState.DONE:
+			continue
 		var point := _project(spot.bubble.global_position)
 		var available := GameState.has_level(spot.required_level)
 		if spot.fish_override and spot.fish_override.is_boss:
@@ -100,12 +104,20 @@ func _draw() -> void:
 	for gate in gates:
 		if is_instance_valid(gate):
 			var point := _project(gate.global_position)
+			if not GameState.has_level(gate.required_level):
+				var icon_size := Vector2(7, 8)
+				draw_texture_rect(
+					LevelBarrier.LOCK_ICON,
+					Rect2(point - Vector2(4, 4), icon_size),
+					false
+				)
+				continue
 			var color := OPEN if GameState.has_level(gate.required_level) else LOCKED
 			draw_rect(Rect2(point - Vector2(3, 3), Vector2(6, 6)), PANEL)
 			draw_rect(Rect2(point - Vector2(2, 2), Vector2(4, 4)), color)
 	var player_point := _project(player.global_position)
 	draw_circle(player_point, 3.5, PANEL)
-	draw_circle(player_point, 2.5, Color.WHITE)
+	draw_circle(player_point, 2.5, Color("FFF5DF"))
 
 
 func _project(world_position: Vector2) -> Vector2:
@@ -117,3 +129,9 @@ func _draw_diamond(point: Vector2, radius: float, color: Color) -> void:
 		point + Vector2.UP * radius, point + Vector2.RIGHT * radius,
 		point + Vector2.DOWN * radius, point + Vector2.LEFT * radius,
 	]), color)
+	
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_minimap"):
+		GameState.minimap_visible = not GameState.minimap_visible
+		visible = GameState.minimap_visible
+		get_viewport().set_input_as_handled()

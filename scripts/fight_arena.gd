@@ -1,4 +1,3 @@
-
 extends Node2D
 ## Runs a fish fight. You win when the fish runs out of health,
 ## and it gets away if it hits you 3 times.
@@ -6,25 +5,26 @@ extends Node2D
 const MAX_HITS: int = 3
 const DEFAULT_FISH := preload("res://Resources/Fish/Carp.tres")
 const BATTLE_RESULT := preload("res://scripts/battle_result.gd")
+const BOSS_INTRO := preload("res://scenes/ui/boss_intro.tscn")
 
 var fight_over: bool = false
+var _boss_intro: BossIntro
+var _intro_camera_tween: Tween
+var _fight_camera_position: Vector2
+var _fight_camera_zoom: Vector2
 
 @onready var player: Player = $Player
 @onready var fish: FightFish = $FightFish
 @onready var ground: TileMapLayer = $Ground
 @onready var hearts: HBoxContainer = $HUD/Hearts
+@onready var camera: Camera2D = $Player/Camera2D
+@onready var dodge_meter: ProgressBar = $HUD/DodgeMeter
 
 
 func _ready() -> void:
 	var cells := ground.get_used_rect()
 	var tile := Vector2(ground.tile_set.tile_size)
-	var bounds := Rect2(
-		Vector2(cells.position) * tile,
-		Vector2(cells.size) * tile
-	)
-
-	var camera: Camera2D = player.get_node("Camera2D")
-
+	var bounds := Rect2(Vector2(cells.position) * tile, Vector2(cells.size) * tile)
 	camera.limit_left = int(bounds.position.x)
 	camera.limit_top = int(bounds.position.y)
 	camera.limit_right = int(bounds.end.x)
@@ -54,9 +54,7 @@ func _ready() -> void:
 
 	# Preserve the existing boss introduction.
 	if fish_type.is_boss:
-		await _play_boss_intro(camera)
-
-	if fight_over:
+		_play_boss_intro(fish as BossFish)
 		return
 
 	# Only the very first fight receives the scripted tutorial.
@@ -65,9 +63,19 @@ func _ready() -> void:
 	else:
 		TextBox.show_tip_once(
 			"fight",
-			"Fight! Walk up to the fish and press J to attack. When a ! shows over the fish, it's about to charge, so press Space to dash out of the way."
+			"Fight! Walk up to the fish and press {attack} to attack. When a ! shows over the fish, it's about to charge, so press {dodge} to dash out of the way."
 		)
 
+
+func _process(_delta: float) -> void:
+	var full_cooldown := maxf(player.dodge_time + player.dodge_cooldown, 0.001)
+	dodge_meter.value = 1.0 - clampf(player.cooldown_timer / full_cooldown, 0.0, 1.0)
+
+	var heart_size := hearts.get_combined_minimum_size()
+	dodge_meter.position = (hearts.position + Vector2(
+		(heart_size.x - dodge_meter.size.x) / 2.0,
+		heart_size.y + 1.0
+	)).round()
 
 # ==================================================
 # FIRST FIGHT TUTORIAL
@@ -87,7 +95,7 @@ func _run_first_fight_tutorial() -> void:
 
 	# STEP 1: Tell the player to approach and attack.
 	TextBox.show_message(
-		"Fight! Walk up to the fish and press J to attack."
+		"Fight! Walk up to the fish and press {attack} to attack."
 	)
 
 	await TextBox.closed
@@ -110,7 +118,7 @@ func _run_first_fight_tutorial() -> void:
 	# STEP 3: Freeze the action and explain the dodge.
 	# TextBox pauses the game until the player closes the message.
 	TextBox.show_message(
-		"Quick! The fish is charging toward you! Press SPACE to dodge out of the way!"
+		"Quick! The fish is charging toward you! Press {dodge} to dodge out of the way!"
 	)
 
 	await TextBox.closed
@@ -201,44 +209,90 @@ func _play_tutorial_charge() -> void:
 # BOSS INTRO
 # ==================================================
 
-func _play_boss_intro(camera: Camera2D) -> void:
+func _play_boss_intro(boss: BossFish) -> void:
 	ground.modulate = Color("#b6addb")
 	$Obstacles.modulate = Color("#c3acdb")
 	$HUD.hide()
 
 	player.can_move = false
-	fish.set_physics_process(false)
+	player.set_physics_process(false)
+	boss.set_physics_process(false)
+	boss.show_health_bar = false
+	boss.queue_redraw()
 
-	camera.zoom = Vector2.ONE * 1.35
-	camera.global_position = fish.global_position
+	_boss_intro = BOSS_INTRO.instantiate() as BossIntro
+	_boss_intro.finished.connect(_finish_boss_intro, CONNECT_ONE_SHOT)
+	add_child(_boss_intro)
 
-	var intro := create_tween().set_parallel()
-	intro.set_trans(Tween.TRANS_SINE)
-	intro.set_ease(Tween.EASE_IN_OUT)
-
-	intro.tween_property(
-		camera,
-		"position",
-		Vector2.ZERO,
-		0.65
-	).set_delay(0.3)
-
-	intro.tween_property(
-		camera,
-		"zoom",
-		Vector2.ONE,
-		0.65
-	).set_delay(0.3)
-
-	await intro.finished
-
-	if fight_over:
+	AccessibilityMenu.reduce_motion_changed.connect(_on_reduce_motion_changed)
+	if AccessibilityMenu.reduce_motion:
 		return
 
+	_fight_camera_position = camera.position
+	_fight_camera_zoom = camera.zoom
+	camera.zoom = _fight_camera_zoom * 1.35
+	camera.global_position = boss.global_position.lerp(player.global_position, 0.35)
+	_intro_camera_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_intro_camera_tween.tween_property(camera, "position", _fight_camera_position, 1.2).set_delay(BossIntro.LINE_DURATION)
+	_intro_camera_tween.tween_property(camera, "zoom", _fight_camera_zoom, 1.2).set_delay(BossIntro.LINE_DURATION)
+
+
+func _on_reduce_motion_changed(enabled: bool) -> void:
+	if enabled:
+		_restore_fight_camera()
+
+
+func _restore_fight_camera() -> void:
+	if not _intro_camera_tween:
+		return
+	_intro_camera_tween.kill()
+	_intro_camera_tween = null
+	camera.position = _fight_camera_position
+	camera.zoom = _fight_camera_zoom
+	camera.force_update_scroll()
+
+
+func _dismiss_boss_intro() -> void:
+	_boss_intro.hide()
+	_boss_intro.queue_free()
+	_boss_intro = null
+	AccessibilityMenu.reduce_motion_changed.disconnect(_on_reduce_motion_changed)
+	_restore_fight_camera()
+
+
+func _finish_boss_intro() -> void:
+	_dismiss_boss_intro()
 	$HUD.show()
 
 	player.can_move = true
+	player.set_physics_process(true)
 	fish.set_physics_process(true)
+	var boss := fish as BossFish
+	boss.show_health_bar = true
+	boss.queue_redraw()
+
+	TextBox.show_tip_once(
+		"codfather_intro",
+		"You've reached the Codfather. Watch for its signature attacks. Press {interact} to see what’s coming."
+	)
+	TextBox.show_tip_once(
+		"boss_charge",
+		"CHARGE! The Codfather will wind up then rush toward you. Get out of its path! Press {interact} to continue.",
+		preload("res://assets/boss_tutorial/boss_charge_warning.png"),
+		preload("res://assets/boss_tutorial/boss_charge.png")
+	)
+	TextBox.show_tip_once(
+		"boss_bubbles",
+		"BUBBLE BARRAGE! The Codfather fires a spread of bubbles toward you. Watch for extra bubbles when it gets enraged! Press {interact} to continue.",
+		preload("res://assets/boss_tutorial/bubble_barrage_warning.png"),
+		preload("res://assets/boss_tutorial/bubble_barrage_shot.png")
+	)
+	TextBox.show_tip_once(
+		"boss_splash",
+		"MEGA SPLASH! The Codfather sends out a shockwave that expands in a ring. Keep your distance when you see it wind up! Press {interact} to fight.",
+		preload("res://assets/boss_tutorial/mega_splash_warning.png"),
+		preload("res://assets/boss_tutorial/mega_splash_shot.png")
+	)
 
 
 # ==================================================
@@ -254,7 +308,7 @@ func _on_player_got_hit(total_hits: int) -> void:
 	$HUD/Hearts.update_hearts(hits_left, MAX_HITS)
 
 	if hits_left == 0:
-		_end_fight(false)
+		_end_fight(fish.hp <= 0)
 
 
 func _on_fish_defeated() -> void:
@@ -266,7 +320,8 @@ func _end_fight(won: bool) -> void:
 		return
 
 	fight_over = true
-
+	if _boss_intro:
+		_dismiss_boss_intro()
 	player.can_move = false
 	player.set_physics_process(false)
 
@@ -277,24 +332,17 @@ func _end_fight(won: bool) -> void:
 	$HUD.hide()
 
 	var fight_xp: int = fish.fish.xp if won else 0
-
+	var boss_victory := won and fish.fish.is_boss
+	print("Fish: ", fish.fish.fish_name, " | Is boss: ", fish.fish.is_boss, " | Won: ", won)
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
 
 	var result := BATTLE_RESULT.new()
 	result.name = "BattleResult"
-
-	result.setup(
-		won,
-		fish.fish,
-		GameState.catch_xp,
-		fight_xp
-	)
-
+	result.setup(won, fish.fish, GameState.catch_xp, fight_xp, boss_victory)
 	result.confirmed.connect(
-		GameState.finish_fight.bind(fight_xp),
+		GameState.finish_fight.bind(fight_xp, boss_victory),
 		CONNECT_ONE_SHOT
 	)
-
 	layer.add_child(result)

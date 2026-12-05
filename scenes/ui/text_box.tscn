@@ -9,5 +9,21 @@ script = ExtResource("1_btfno")
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Label" type="Label" parent="PanelContainer" unique_id=363148172]
+[node name="Content" type="VBoxContainer" parent="PanelContainer" unique_id=2111354709]
+layout_mode = 2
+
+[node name="Images" type="HBoxContainer" parent="PanelContainer/Content" unique_id=583374694]
+layout_mode = 2
+
+[node name="Warning" type="TextureRect" parent="PanelContainer/Content/Images" unique_id=101553750]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Attack" type="TextureRect" parent="PanelContainer/Content/Images" unique_id=302836511]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/Content" unique_id=363148172]
 layout_mode = 2
