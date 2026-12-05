@@ -16,6 +16,7 @@ signal fishing_finished(success: bool, fish: FishType, value: int)
 @onready var sfx_hook: AudioStreamPlayer = %SFXH
 @onready var sfx_catch: AudioStreamPlayer = %SFXC
 @onready var sfx_fail: AudioStreamPlayer = %SFXF
+@onready var sfx_treasure: AudioStreamPlayer = %SFXT
 @onready var burst: GPUParticles2D = %ParticleBurst
 @onready var bite_cue: Label = $Control/BiteCue
 
@@ -264,6 +265,7 @@ func _handle_collisions(delta: float):
 				_treasure_active = false
 				_treasure_collected = true
 				treasure_icon.hide()
+				sfx_treasure.play()
 				_punch_ui(root_ui, 1.06, 0.1)
 		else:
 			_treasure_val = max(0.0, _treasure_val - TREASURE_DECAY * delta)

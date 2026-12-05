@@ -100,6 +100,7 @@ var immunity_visible: bool = true
 @onready var sfx_attack: AudioStreamPlayer = $SFXAttack
 @onready var sfx_dash: AudioStreamPlayer = $SFXDash
 @onready var sfx_hurt: AudioStreamPlayer = $SFXHurt
+@onready var sfx_cast: AudioStreamPlayer = $SFXCast
 
 var fishing_direction: String
 
@@ -284,6 +285,7 @@ func cast_fishing_rod(direction: Vector2) -> void:
 
 	sprite.hide()
 	fishing_sprite.show()
+	sfx_cast.play()
 	fishing_sprite.play(fishing_direction + "_cast")
 	await fishing_sprite.animation_finished
 

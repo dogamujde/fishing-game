@@ -4,12 +4,11 @@
 [ext_resource type="TileSet" uid="uid://s3cbn5fmkpq5" path="res://assets/tiles/placeholder_tileset.tres" id="2_2cgry"]
 [ext_resource type="PackedScene" uid="uid://bvjqeek4p6tj8" path="res://scenes/fishing_spot.tscn" id="3_1hm6s"]
 [ext_resource type="Script" uid="uid://cbta7w8w4hu6n" path="res://scripts/level_barrier.gd" id="3_r4gga"]
-
-[ext_resource type="Script" path="res://scripts/terrain_detail.gd" id="terrain_detail"]
-
+[ext_resource type="AudioStream" uid="uid://cpet32mntbo5m" path="res://assets/music/mainmusic.mp3" id="9_pbx48"]
 [ext_resource type="Resource" path="res://Resources/Fish/Bass.tres" id="bass_fish"]
-[ext_resource type="Resource" path="res://Resources/Fish/Pike.tres" id="pike_fish"]
 [ext_resource type="Resource" path="res://Resources/Fish/Boss.tres" id="boss_fish"]
+[ext_resource type="Resource" path="res://Resources/Fish/Pike.tres" id="pike_fish"]
+[ext_resource type="Script" uid="uid://c8gld3apycojv" path="res://scripts/terrain_detail.gd" id="terrain_detail"]
 
 [node name="NewWorldArea" type="Node2D" unique_id=843250833]
 script = ExtResource("1_r4gga")
@@ -32,49 +31,55 @@ required_level = 5
 size_in_tiles = Vector2i(1, 4)
 metadata/_custom_type_script = "uid://cbta7w8w4hu6n"
 
+[node name="TerrainDetail" type="Node2D" parent="Ground" unique_id=477050395]
+show_behind_parent = true
+script = ExtResource("terrain_detail")
+
 [node name="Water" type="TileMapLayer" parent="." unique_id=793391465]
 self_modulate = Color(1, 1, 1, 0)
 tile_set = ExtResource("2_2cgry")
+
+[node name="TerrainDetail" type="Node2D" parent="Water" unique_id=346521622]
+show_behind_parent = true
+script = ExtResource("terrain_detail")
 
 [node name="Obstacles" type="TileMapLayer" parent="." unique_id=893532963]
 self_modulate = Color(1, 1, 1, 0)
 tile_map_data = PackedByteArray("AAAiAAAAAAACAAIAAAAkAAYAAAACAAIAAAAkAAkAAAACAAIAAAAkAAoAAAACAAIAAAAlAAcAAAACAAIAAAAlAAgAAAACAAIAAAAnAAcAAAACAAIAAAAnAAgAAAACAAIAAAAoAAYAAAACAAIAAAAoAAkAAAACAAIAAAAoAAoAAAACAAIAAAAjAP//AAACAAIAAAAkAP//AAACAAIAAAAlAP7/AAACAAIAAAAmAP7/AAACAAIAAAAnAP7/AAACAAIAAAAoAP//AAACAAIAAAApAP//AAACAAIAAAAqAAAAAAACAAIAAAA=")
 tile_set = ExtResource("2_2cgry")
 
+[node name="TerrainDetail" type="Node2D" parent="Obstacles" unique_id=1729163042]
+show_behind_parent = true
+script = ExtResource("terrain_detail")
+
 [node name="SpawnPoint" type="Marker2D" parent="." unique_id=1519973289]
 position = Vector2(-24, 230)
 
 [node name="FishingSpot1" parent="." unique_id=2101869587 instance=ExtResource("3_1hm6s")]
 position = Vector2(-25, 70)
-approach_offset = Vector2(1, 34)
 fish_override = ExtResource("bass_fish")
+approach_offset = Vector2(1, 34)
 
 [node name="FishingSpot2" parent="." unique_id=2122245338 instance=ExtResource("3_1hm6s")]
 position = Vector2(251, 88)
-approach_offset = Vector2(-3, 32)
 fish_override = ExtResource("bass_fish")
 required_level = 4
+approach_offset = Vector2(-3, 32)
 
 [node name="FishingSpot3" parent="." unique_id=779600205 instance=ExtResource("3_1hm6s")]
 position = Vector2(344, 64)
-approach_offset = Vector2(0, 24)
 fish_override = ExtResource("pike_fish")
 required_level = 4
+approach_offset = Vector2(0, 24)
 
 [node name="BossSpot" parent="." unique_id=2128488973 instance=ExtResource("3_1hm6s")]
 position = Vector2(616, -5)
-approach_offset = Vector2(0, 29)
 fish_override = ExtResource("boss_fish")
 required_level = 5
+approach_offset = Vector2(0, 29)
 
-[node name="TerrainDetail" type="Node2D" parent="Ground"]
-show_behind_parent = true
-script = ExtResource("terrain_detail")
-
-[node name="TerrainDetail" type="Node2D" parent="Water"]
-show_behind_parent = true
-script = ExtResource("terrain_detail")
-
-[node name="TerrainDetail" type="Node2D" parent="Obstacles"]
-show_behind_parent = true
-script = ExtResource("terrain_detail")
+[node name="MainMusic2" type="AudioStreamPlayer" parent="." unique_id=1296385624]
+process_mode = 3
+stream = ExtResource("9_pbx48")
+volume_db = -4.374
+autoplay = true

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://u0sl80rxw3rw" path="res://scripts/title_screen.gd" id="1_eb34j"]
 [ext_resource type="Texture2D" uid="uid://bsp4cqv3mx6x0" path="res://assets/tiles/placeholder_tiles.png" id="2_aqpy5"]
+[ext_resource type="AudioStream" uid="uid://bnkdoths4a0kh" path="res://assets/music/titlescreen.mp3" id="5_r23qo"]
 [ext_resource type="SpriteFrames" uid="uid://c5nae7wmk58xn" path="res://assets/sprites/player_fishing.tres" id="4_6ik4u"]
 [ext_resource type="Texture2D" uid="uid://bvooo8oka0pt0" path="res://assets/sprites/bass.png" id="5_aqu7r"]
 [ext_resource type="Texture2D" uid="uid://fcrtamt4u6nt" path="res://assets/sprites/boss_fish.png" id="6_jsbfx"]
@@ -172,3 +173,8 @@ theme_override_colors/font_color = Color(0.03887952, 0.015434106, 0.00031647022,
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_eb34j")
 text = "Exit"
+
+[node name="TitleScreenMusic" type="AudioStreamPlayer" parent="." unique_id=2050671301]
+unique_name_in_owner = true
+process_mode = 3
+stream = ExtResource("5_r23qo")
