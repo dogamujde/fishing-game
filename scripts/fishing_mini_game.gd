@@ -318,5 +318,5 @@ func _time_freeze(seconds: float):
 	Engine.time_scale = 1.0
 
 func _update_bite_cue() -> void:
-	var hook_button := "A / ✕" if GameState.using_controller else "Space"
+	var hook_button := "A" if GameState.using_controller else "Space"
 	bite_cue.text = "BITE!  %s to hook" % hook_button

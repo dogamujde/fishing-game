@@ -85,8 +85,8 @@ func _input(event: InputEvent) -> void:
 func _refresh_tip_text() -> void:
 	var controller: bool = GameState.using_controller
 	label.text = current_tip_text \
-		.replace("{interact}", "A / ✕" if controller else "E") \
-		.replace("{hook}", "A / ✕" if controller else "Space") \
-		.replace("{attack}", "RB / R1" if controller else "J") \
-		.replace("{dodge}", "B / ○" if controller else "Space") \
+		.replace("{interact}", "A" if controller else "E") \
+		.replace("{hook}", "A" if controller else "Space") \
+		.replace("{attack}", "RB" if controller else "J") \
+		.replace("{dodge}", "B" if controller else "Space") \
 		.replace("{move}", "the left stick or D-pad" if controller else "WASD or the arrow keys")
