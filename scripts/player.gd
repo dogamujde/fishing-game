@@ -11,6 +11,25 @@ extends CharacterBody2D
 @export var attack_damage: int = 1
 @export var attack_cooldown: float = 0.3
 
+# Stamina settings.
+@export var max_stamina: float = 100.0
+@export var attack_stamina_cost: float = 20.0
+@export var dash_stamina_cost: float = 50.0
+@export var stamina_regen_rate: float = 15.0
+
+# Stamina bar appearance.
+@export var stamina_bar_width: float = 44.0
+@export var stamina_bar_height: float = 6.0
+@export var stamina_bar_offset: Vector2 = Vector2(-22, -31)
+
+var stamina: float = 100.0
+
+signal stamina_changed(current: float, maximum: float)
+signal stamina_failed
+
+var stamina_bar: ProgressBar
+var stamina_flash_tween: Tween
+
 # Temporary immunity after taking damage.
 @export var damage_immunity_time: float = 1.2
 @export var immunity_flash_speed: float = 0.08
@@ -85,12 +104,170 @@ var immunity_visible: bool = true
 var fishing_direction: String
 
 
+# -----------------------------------------
+# INITIALIZATION
+# -----------------------------------------
+
+func _ready() -> void:
+	stamina = max_stamina
+
+	stamina_changed.connect(_on_stamina_changed)
+	stamina_failed.connect(_flash_stamina_bar)
+
+	_create_stamina_bar()
+	_update_stamina_bar()
+	_update_stamina_visibility()
+
+
+# -----------------------------------------
+# STAMINA BAR
+# -----------------------------------------
+
+func _create_stamina_bar() -> void:
+	stamina_bar = ProgressBar.new()
+
+	stamina_bar.name = "StaminaBar"
+	stamina_bar.min_value = 0.0
+	stamina_bar.max_value = max_stamina
+	stamina_bar.value = stamina
+	stamina_bar.show_percentage = false
+
+	stamina_bar.position = stamina_bar_offset
+	stamina_bar.size = Vector2(
+		stamina_bar_width,
+		stamina_bar_height
+	)
+
+	stamina_bar.custom_minimum_size = Vector2(
+		stamina_bar_width,
+		stamina_bar_height
+	)
+
+	stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamina_bar.z_index = 20
+
+	# Hide the stamina bar outside combat.
+	stamina_bar.visible = false
+
+	# Dark background.
+	var background_style := StyleBoxFlat.new()
+	background_style.bg_color = Color(0.08, 0.08, 0.08, 0.9)
+
+	background_style.corner_radius_top_left = 3
+	background_style.corner_radius_top_right = 3
+	background_style.corner_radius_bottom_left = 3
+	background_style.corner_radius_bottom_right = 3
+
+	# Green stamina fill.
+	var fill_style := StyleBoxFlat.new()
+	fill_style.bg_color = Color(0.2, 0.85, 0.35, 1.0)
+
+	fill_style.corner_radius_top_left = 3
+	fill_style.corner_radius_top_right = 3
+	fill_style.corner_radius_bottom_left = 3
+	fill_style.corner_radius_bottom_right = 3
+
+	stamina_bar.add_theme_stylebox_override(
+		"background",
+		background_style
+	)
+
+	stamina_bar.add_theme_stylebox_override(
+		"fill",
+		fill_style
+	)
+
+	add_child(stamina_bar)
+
+
+func _update_stamina_bar() -> void:
+	if not is_instance_valid(stamina_bar):
+		return
+
+	stamina_bar.max_value = max_stamina
+	stamina_bar.value = stamina
+
+
+func _update_stamina_visibility() -> void:
+	if not is_instance_valid(stamina_bar):
+		return
+
+	# Show stamina whenever combat abilities are enabled.
+	stamina_bar.visible = attack_enabled or dodge_enabled
+
+
+func _on_stamina_changed(_current: float, _maximum: float) -> void:
+	_update_stamina_bar()
+
+
+func _flash_stamina_bar() -> void:
+	if not is_instance_valid(stamina_bar):
+		return
+
+	# Stop an existing flash if the player tries again.
+	if stamina_flash_tween != null and stamina_flash_tween.is_running():
+		stamina_flash_tween.kill()
+
+	stamina_bar.modulate = Color.WHITE
+
+	stamina_flash_tween = create_tween()
+
+	# Flash red twice.
+	for i in range(2):
+		stamina_flash_tween.tween_property(
+			stamina_bar,
+			"modulate",
+			Color(1.0, 0.15, 0.15, 1.0),
+			0.12
+		)
+
+		stamina_flash_tween.tween_property(
+			stamina_bar,
+			"modulate",
+			Color.WHITE,
+			0.12
+		)
+
+
+# -----------------------------------------
+# STAMINA SYSTEM
+# -----------------------------------------
+
+func _use_stamina(amount: float) -> bool:
+	if stamina < amount:
+		stamina_failed.emit()
+		return false
+
+	stamina = maxf(stamina - amount, 0.0)
+	stamina_changed.emit(stamina, max_stamina)
+
+	return true
+
+
+func _regenerate_stamina(delta: float) -> void:
+	if stamina < max_stamina:
+		stamina = minf(
+			stamina + stamina_regen_rate * delta,
+			max_stamina
+		)
+
+		stamina_changed.emit(stamina, max_stamina)
+
+
+# -----------------------------------------
+# TUTORIAL
+# -----------------------------------------
+
 func reset_movement_tutorial() -> void:
 	tutorial_movement_complete = false
 
 	for action in movement_keys_pressed:
 		movement_keys_pressed[action] = false
 
+
+# -----------------------------------------
+# FISHING
+# -----------------------------------------
 
 func cast_fishing_rod(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
@@ -126,12 +303,26 @@ func stop_fishing_animation() -> void:
 	sprite.show()
 
 
+# -----------------------------------------
+# INPUT
+# -----------------------------------------
+
 func _input(event: InputEvent) -> void:
 	if not tutorial_movement_complete and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 
 
+# -----------------------------------------
+# PHYSICS PROCESS
+# -----------------------------------------
+
 func _physics_process(delta: float) -> void:
+	# Update stamina bar visibility based on combat permissions.
+	_update_stamina_visibility()
+
+	# Regenerate stamina over time.
+	_regenerate_stamina(delta)
+
 	cooldown_timer = maxf(cooldown_timer - delta, 0.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
 
@@ -207,6 +398,10 @@ func _physics_process(delta: float) -> void:
 	_update_animation(input_dir, delta)
 
 
+# -----------------------------------------
+# DAMAGE IMMUNITY
+# -----------------------------------------
+
 func _update_damage_immunity(delta: float) -> void:
 	if damage_immunity_timer <= 0.0:
 		return
@@ -234,6 +429,10 @@ func _update_damage_immunity(delta: float) -> void:
 		is_invincible = false
 
 
+# -----------------------------------------
+# MOVEMENT TUTORIAL
+# -----------------------------------------
+
 func _check_movement_tutorial() -> void:
 	var actions := [
 		"move_up",
@@ -258,6 +457,10 @@ func _check_movement_tutorial() -> void:
 		movement_tutorial_completed.emit()
 
 
+# -----------------------------------------
+# ANIMATION
+# -----------------------------------------
+
 func _update_animation(dir: Vector2, delta: float) -> void:
 	if dir == Vector2.ZERO:
 		anim_time = 0.0
@@ -280,7 +483,15 @@ func _update_animation(dir: Vector2, delta: float) -> void:
 	sprite.offset.y = -2 if col != 0 else 0
 
 
+# -----------------------------------------
+# DODGING
+# -----------------------------------------
+
 func _start_dodge() -> void:
+	# Check stamina before starting a dash.
+	if not _use_stamina(dash_stamina_cost):
+		return
+
 	is_dodging = true
 	is_invincible = true
 
@@ -319,7 +530,15 @@ func _end_dodge() -> void:
 		_stop_combat_animation()
 
 
+# -----------------------------------------
+# ATTACKING
+# -----------------------------------------
+
 func _attack() -> void:
+	# Check stamina before attacking.
+	if not _use_stamina(attack_stamina_cost):
+		return
+
 	attack_timer = attack_cooldown
 
 	_play_combat_animation("attack")
@@ -339,6 +558,10 @@ func _attack() -> void:
 		fight_tutorial_stage = 2
 		tutorial_attack_performed.emit()
 
+
+# -----------------------------------------
+# COMBAT ANIMATIONS
+# -----------------------------------------
 
 func _play_combat_animation(action: String, playback_speed: float = 1.0) -> void:
 	_update_animation(facing, 0.0)
@@ -363,6 +586,10 @@ func _stop_combat_animation() -> void:
 	combat_sprite.hide()
 	sprite.show()
 
+
+# -----------------------------------------
+# PLAYER DAMAGE
+# -----------------------------------------
 
 func take_damage() -> void:
 	# Ignore hits during dodge or either temporary immunity period.
@@ -392,6 +619,10 @@ func take_damage() -> void:
 
 	got_hit.emit(hits_taken)
 
+
+# -----------------------------------------
+# HITSTOP
+# -----------------------------------------
 
 func _hitstop(duration: float) -> void:
 	# Slow the whole game way down for a moment.
