@@ -1,4 +1,3 @@
-
 extends Node2D
 ## Runs the game world: puts the player into the current area.
 
@@ -51,13 +50,13 @@ func _ready() -> void:
 
 
 func _run_opening_tutorial() -> void:
-	TextBox.show_message("Welcome! Press E to read the next tip.")
+	TextBox.show_message("Welcome! Press {interact} to read the next tip.")
 	await TextBox.closed
 
 	# Reset all four movement directions.
 	player.reset_movement_tutorial()
 
-	TextBox.show_message("Walk around using all four movement keys: W, A, S, and D.")
+	TextBox.show_message("Walk around in all four directions using {move}.")
 	await TextBox.closed
 
 	# Wait until all four directions have been pressed.
@@ -66,7 +65,7 @@ func _run_opening_tutorial() -> void:
 	TextBox.show_message("Great! You've learned all four movement directions.")
 	await TextBox.closed
 
-	TextBox.show_message("When you're next to the water, press E to fish.")
+	TextBox.show_message("When you're next to the water, press {interact} to fish.")
 	await TextBox.closed
 
 	TextBox.show_message("Every fish you catch gives you XP. Get enough XP and you'll level up!")

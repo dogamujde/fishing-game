@@ -14,6 +14,12 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 [Proposal](https://docs.google.com/document/d/1Vo3jfIn40iUUgzy_OdEoX_dRGTt4u87O5IIyiQ03Peo/edit?tab=t.0#heading=h.m7k4pgdsz19u)
 
+[Playtesting Observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0)
+
+## Playtesting
+
+Ten people outside the team played the game, and our notes are in the [playtesting observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0). Players enjoyed the scenery, the Pokémon-style theme, the instructions and how smooth the game felt. Testers wanted more action from the regular fish fights, and one tester found the boss fight quite difficult. Because of these results, we made the regular fish fights more interactive so players build up to the big boss fight.
+
 ## Gameplay Explanation ##
 
 **In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
@@ -89,8 +95,7 @@ One gap remains. Branch protection is off, so a failing check doesn't block a me
 
 Teammates wrote the code on their own branches. I ran the process, reviewed and merged pull requests, resolved conflicts, made the PR #28 fix branch, and set up the workflow, the itch.io page and its API key secret.
 
-I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process. It also helped facilitate the creation of the itch.io workflow.
-
+I did utilize Claude as an AI assistant that helped me check the code and prevent merge conflicts throughout this process, including test-merging Joseph's branch on a copy to find the overwrite. It also helped write the itch.io workflow and its script check. I decided how to handle Joseph's branch, ran every Git command myself, reviewed the workflow's pull request before merging it, set up the itch.io page and its secret, and verified the account and re-ran the job.
 
 #### Supporting Evidence
 - https://github.com/dogamujde/fishing-game/pull/28 - The fix branch for Joseph's work, whose file list shows no changes to the fish files.

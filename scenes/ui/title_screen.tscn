@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://u0sl80rxw3rw" path="res://scripts/title_screen.gd" id="1_eb34j"]
 [ext_resource type="Texture2D" uid="uid://bsp4cqv3mx6x0" path="res://assets/tiles/placeholder_tiles.png" id="2_aqpy5"]
-[ext_resource type="FontFile" uid="uid://cscoaj2ul6bcy" path="res://assets/SuperMario256.ttf" id="3_w8uqo"]
 [ext_resource type="AudioStream" uid="uid://bnkdoths4a0kh" path="res://assets/music/titlescreen.mp3" id="5_r23qo"]
+[ext_resource type="SpriteFrames" uid="uid://c5nae7wmk58xn" path="res://assets/sprites/player_fishing.tres" id="4_6ik4u"]
+[ext_resource type="Texture2D" uid="uid://bvooo8oka0pt0" path="res://assets/sprites/bass.png" id="5_aqu7r"]
+[ext_resource type="Texture2D" uid="uid://fcrtamt4u6nt" path="res://assets/sprites/boss_fish.png" id="6_jsbfx"]
+[ext_resource type="FontFile" uid="uid://bl6d3yh5hmjv" path="res://assets/Amity Jack.ttf" id="7_6ik4u"]
 [ext_resource type="Script" uid="uid://c8gld3apycojv" path="res://scripts/terrain_detail.gd" id="terrain_detail"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w8uqo"]
@@ -28,12 +31,20 @@ texture = ExtResource("2_aqpy5")
 [sub_resource type="TileSet" id="TileSet_n7o32"]
 sources/0 = SubResource("TileSetAtlasSource_w8uqo")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6ik4u"]
+bg_color = Color(0.9411765, 0.83137256, 0.6039216, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_size = 5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eb34j"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
+bg_color = Color(0.9411765, 0.83137256, 0.6039216, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 shadow_size = 5
 
 [node name="TitleScreen" type="Control" unique_id=915564050]
@@ -55,6 +66,57 @@ tile_set = SubResource("TileSet_n7o32")
 show_behind_parent = true
 script = ExtResource("terrain_detail")
 
+[node name="Fisherman" type="AnimatedSprite2D" parent="." unique_id=410898038]
+position = Vector2(293, 106)
+scale = Vector2(0.9285714, 0.9)
+sprite_frames = ExtResource("4_6ik4u")
+animation = &"side_catch"
+
+[node name="Fish" type="Node2D" parent="." unique_id=589667750]
+
+[node name="Carp" type="Sprite2D" parent="Fish" unique_id=1357173135]
+position = Vector2(312.99997, 122)
+rotation = 1.5952309
+scale = Vector2(0.5248769, 0.6541726)
+texture = ExtResource("5_aqu7r")
+
+[node name="Codfather" type="Sprite2D" parent="Fish" unique_id=1117702045]
+modulate = Color(1, 1, 0.99215686, 0.23529412)
+position = Vector2(251.99998, 180)
+rotation = -0.9005899
+scale = Vector2(2.0000024, 1.9)
+texture = ExtResource("6_jsbfx")
+flip_h = true
+
+[node name="CodfatherFins" type="Sprite2D" parent="Fish" unique_id=131096078]
+modulate = Color(1, 1, 0.99215686, 1)
+position = Vector2(242.00002, 172.00002)
+rotation = -0.9005899
+scale = Vector2(2.0000024, 1.9)
+texture = ExtResource("6_jsbfx")
+flip_h = true
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 6.8909435)
+
+[node name="Label2" type="Label" parent="." unique_id=792869479]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -105.0
+offset_top = -57.0
+offset_right = 156.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.09803922, 0.16862746, 0.19607843, 1)
+theme_override_colors/font_outline_color = Color(0, 0.7254902, 0, 1)
+theme_override_fonts/font = ExtResource("7_6ik4u")
+theme_override_font_sizes/font_size = 30
+text = "The Codfather"
+
 [node name="Label" type="Label" parent="." unique_id=1840118093]
 layout_mode = 1
 anchors_preset = 8
@@ -62,15 +124,15 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -128.5
-offset_top = -57.0
-offset_right = 128.5
-offset_bottom = -26.0
+offset_left = -106.0
+offset_top = -60.0
+offset_right = 157.0
+offset_bottom = -23.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(1, 0.101960786, 0.09019608, 1)
+theme_override_colors/font_color = Color(0.84705883, 0.26666668, 0.20784314, 1)
 theme_override_colors/font_outline_color = Color(0, 0.7254902, 0, 1)
-theme_override_fonts/font = ExtResource("3_w8uqo")
+theme_override_fonts/font = ExtResource("7_6ik4u")
 theme_override_font_sizes/font_size = 30
 text = "The Codfather"
 
@@ -93,7 +155,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.03887952, 0.015434106, 0.00031647022, 1)
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_eb34j")
+theme_override_styles/normal = SubResource("StyleBoxFlat_6ik4u")
 text = "Start game"
 
 [node name="Settings" type="Button" parent="VBoxContainer" unique_id=1768320411]

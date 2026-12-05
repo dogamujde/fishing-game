@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c12idtn4b7ek7"]
 
 [ext_resource type="Script" uid="uid://vhmbbnxm1gwn" path="res://scripts/level_gate.gd" id="1_km1hg"]
+[ext_resource type="Texture2D" uid="uid://cnrsrdp1lsc1q" path="res://assets/sprites/gate_lock.png" id="2_qoiq1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yey6y"]
 size = Vector2(32, 24)
@@ -12,7 +13,14 @@ script = ExtResource("1_km1hg")
 shape = SubResource("RectangleShape2D_yey6y")
 
 [node name="LevelLabel" type="Label" parent="." unique_id=1205634802]
-offset_left = -9.0
-offset_top = -34.0
-offset_right = 31.0
-offset_bottom = -11.0
+offset_left = -20.0
+offset_top = -30.0
+offset_right = 20.0
+offset_bottom = -7.0
+horizontal_alignment = 1
+
+[node name="GateIcon" type="Sprite2D" parent="." unique_id=148426859]
+texture_filter = 1
+position = Vector2(0, -36)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_qoiq1")

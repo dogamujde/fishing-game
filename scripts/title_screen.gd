@@ -11,7 +11,8 @@ func _ready() -> void:
 	settings_button.pressed.connect(AccessibilityMenu.open)  # opens the same menu Esc opens in the game
 	exit_button.pressed.connect(_exit_game)
 	tsmusic.play()
-	
+	start_button.grab_focus()
+  
 func _start_game() -> void:
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 

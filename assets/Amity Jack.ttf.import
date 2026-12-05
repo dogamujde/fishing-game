@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cscoaj2ul6bcy"
-path="res://.godot/imported/SuperMario256.ttf-3cb7aa4c46316831279a81c4259f9d95.fontdata"
+uid="uid://bl6d3yh5hmjv"
+path="res://.godot/imported/Amity Jack.ttf-2edf159a64834a02bedc344822a0e7b6.fontdata"
 
 [deps]
 
-source_file="res://assets/SuperMario256.ttf"
-dest_files=["res://.godot/imported/SuperMario256.ttf-3cb7aa4c46316831279a81c4259f9d95.fontdata"]
+source_file="res://assets/Amity Jack.ttf"
+dest_files=["res://.godot/imported/Amity Jack.ttf-2edf159a64834a02bedc344822a0e7b6.fontdata"]
 
 [params]
 
