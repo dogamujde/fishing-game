@@ -7,6 +7,7 @@ const MAX_HITS: int = 3
 const DEFAULT_FISH := preload("res://Resources/Fish/Carp.tres")
 const BATTLE_RESULT := preload("res://scripts/battle_result.gd")
 
+var current_music: AudioStreamPlayer
 var fight_over: bool = false
 
 @onready var player: Player = $Player
@@ -14,6 +15,10 @@ var fight_over: bool = false
 @onready var ground: TileMapLayer = $Ground
 @onready var hearts: HBoxContainer = $HUD/Hearts
 
+@onready var sfx_victory: AudioStreamPlayer = $SFXVictory
+@onready var sfx_lose: AudioStreamPlayer = $SFXLose
+@onready var ftmusic: AudioStreamPlayer = $FightMusic
+@onready var bsmusic: AudioStreamPlayer = $BossMusic
 
 func _ready() -> void:
 	var cells := ground.get_used_rect()
@@ -34,9 +39,12 @@ func _ready() -> void:
 		bounds.position + Vector2(28, 44),
 		bounds.size - Vector2(56, 76)
 	)
-
+	
+	
 	var fish_type := GameState.fight_fish if GameState.fight_fish else DEFAULT_FISH
-
+	
+	current_music = bsmusic if fish_type.is_boss else ftmusic
+	
 	if fish_type.is_boss:
 		fish.set_script(preload("res://scripts/boss_fish.gd"))
 
@@ -58,6 +66,8 @@ func _ready() -> void:
 
 	if fight_over:
 		return
+	
+	current_music.play()
 
 	# Only the very first fight receives the scripted tutorial.
 	if not GameState.first_fight_tutorial_done:
@@ -271,11 +281,21 @@ func _end_fight(won: bool) -> void:
 	player.set_physics_process(false)
 
 	fish.set_physics_process(false)
-
+	
+	if current_music:
+		var fade := create_tween()
+		fade.tween_property(current_music, "volume_db", -40.0, 0.5)
+	
 	await get_tree().create_timer(0.6, false).timeout
 
 	$HUD.hide()
+	
+	if won:
+		sfx_victory.play()
+	else:
+		sfx_lose.play()
 
+	
 	var fight_xp: int = fish.fish.xp if won else 0
 
 	var layer := CanvasLayer.new()

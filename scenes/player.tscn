@@ -5,8 +5,9 @@
 [ext_resource type="SpriteFrames" uid="uid://c5nae7wmk58xn" path="res://assets/sprites/player_fishing.tres" id="3_fishing"]
 [ext_resource type="SpriteFrames" uid="uid://b13437r10icd2" path="res://assets/sprites/player_combat.tres" id="4_combat"]
 [ext_resource type="AudioStream" uid="uid://djxs56twkw4j4" path="res://assets/playersfx/attack.wav" id="5_qlg0r"]
-[ext_resource type="AudioStream" uid="uid://c7uj2rx1lxmnn" path="res://assets/playersfx/dash.wav" id="6_tuyoq"]
+[ext_resource type="AudioStream" uid="uid://02oye7dlui4v" path="res://assets/playersfx/dashs.wav" id="6_smehm"]
 [ext_resource type="AudioStream" uid="uid://cg8pvxx1tbkro" path="res://assets/playersfx/hurt.mp3" id="7_fjrip"]
+[ext_resource type="AudioStream" uid="uid://plxfnjsr2de7" path="res://assets/playersfx/cast.mp3" id="8_smehm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yey6y"]
 size = Vector2(8, 6)
@@ -56,9 +57,12 @@ shape = SubResource("CircleShape2D_yey6y")
 stream = SubResource("AudioStreamRandomizer_fjrip")
 
 [node name="SFXDash" type="AudioStreamPlayer" parent="." unique_id=1454543912]
-stream = ExtResource("6_tuyoq")
+stream = ExtResource("6_smehm")
 
 [node name="SFXHurt" type="AudioStreamPlayer" parent="." unique_id=1697463982]
 stream = ExtResource("7_fjrip")
+
+[node name="SFXCast" type="AudioStreamPlayer" parent="." unique_id=804010717]
+stream = ExtResource("8_smehm")
 
 [connection signal="animation_finished" from="CombatSprite" to="." method="_on_combat_animation_finished"]

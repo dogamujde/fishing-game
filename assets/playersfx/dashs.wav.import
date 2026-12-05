@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c7uj2rx1lxmnn"
-path="res://.godot/imported/dash.wav-bdca708d9c575cfbadd911c3406ad3f9.sample"
+uid="uid://02oye7dlui4v"
+path="res://.godot/imported/dashs.wav-4bad8630cc0dca516aa3e3340972d61d.sample"
 
 [deps]
 
-source_file="res://assets/playersfx/dash.wav"
-dest_files=["res://.godot/imported/dash.wav-bdca708d9c575cfbadd911c3406ad3f9.sample"]
+source_file="res://assets/playersfx/dashs.wav"
+dest_files=["res://.godot/imported/dashs.wav-4bad8630cc0dca516aa3e3340972d61d.sample"]
 
 [params]
 
