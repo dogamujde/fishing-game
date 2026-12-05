@@ -15,6 +15,11 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 [Proposal](https://docs.google.com/document/d/1Vo3jfIn40iUUgzy_OdEoX_dRGTt4u87O5IIyiQ03Peo/edit?tab=t.0#heading=h.m7k4pgdsz19u)
 
 [Playtesting Observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0)
+
+## Playtesting
+
+Ten people outside the team played the game, and our notes are in the [playtesting observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0). Players enjoyed the scenery, the Pokémon-style theme, the instructions and how smooth the game felt. Testers wanted more action from the regular fish fights, and one tester found the boss fight quite difficult. Because of these results, we made the regular fish fights more interactive so players build up to the big boss fight.
+
 ## Gameplay Explanation ##
 
 **In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
