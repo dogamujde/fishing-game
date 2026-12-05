@@ -64,8 +64,6 @@ func _ready() -> void:
 	if fish_type.is_boss:
 		_play_boss_intro(fish as BossFish)
 		return
-	
-	current_music.play()
 
 	# Only the very first fight receives the scripted tutorial.
 	if not GameState.first_fight_tutorial_done:
@@ -272,6 +270,7 @@ func _dismiss_boss_intro() -> void:
 
 func _finish_boss_intro() -> void:
 	_dismiss_boss_intro()
+	current_music.play()
 	$HUD.show()
 
 	player.can_move = true
