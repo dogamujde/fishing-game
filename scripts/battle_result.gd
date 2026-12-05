@@ -4,12 +4,13 @@ extends Node2D
 signal confirmed
 
 const BASE_SIZE := Vector2(320, 180)
-const TITLE_FONT := preload("res://assets/SuperMario256.ttf")
+const TITLE_FONT := preload("res://assets/Amity Jack.ttf")
 const INK := Color("#f2f1dc")
 const SECONDARY := Color("#b5c5c4")
 const RETURN_BUTTON := Rect2(104, 127, 112, 16)
 
 var _won: bool
+var _boss_victory: bool
 var _fish_name: String
 var _fish_art: Texture2D
 var _catch_xp: int
@@ -17,8 +18,9 @@ var _fight_xp: int
 var _confirmed := false
 
 
-func setup(won: bool, fish: FishType, catch_xp: int, fight_xp: int) -> void:
+func setup(won: bool, fish: FishType, catch_xp: int, fight_xp: int, boss_victory: bool = false) -> void:
 	_won = won
+	_boss_victory = boss_victory
 	_fish_name = fish.fish_name
 	_fish_art = fish.sprite_texture
 	if _fish_art == null and fish.motion_frames:
@@ -31,6 +33,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	GameState.input_device_changed.connect(queue_redraw)
 
 
 func _layout() -> void:
@@ -71,7 +74,11 @@ func _draw() -> void:
 	draw_string(body_font, Vector2(166, 118), "+%d" % _fight_xp, HORIZONTAL_ALIGNMENT_RIGHT, 68, 8, accent if _won else SECONDARY)
 	draw_rect(RETURN_BUTTON, accent)
 	draw_rect(RETURN_BUTTON.grow(-1.0), Color("#314b4f"))
-	_draw_centered("E  Return to map", 138, body_font, 8, INK)
+	var destination := "main menu" if _boss_victory else "map"
+	var button_text := "%s to return to %s" % [
+		GameState.interact_button_text(), destination
+	]
+	_draw_centered(button_text, 138, body_font, 8, INK)
 
 
 func _draw_centered(value: String, baseline: float, font: Font, font_size: int, color: Color) -> void:

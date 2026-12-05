@@ -31,4 +31,4 @@ func _process(_delta: float) -> void:
 
 	var screen_position := follow_target.get_global_transform_with_canvas().origin
 	var row_width := get_combined_minimum_size().x
-	position = (screen_position + Vector2(-row_width / 2.0, -22)).round()
+	position = (screen_position + Vector2(-row_width / 2.0, -21)).round()
