@@ -8,7 +8,7 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 [Web-playable version of our game](https://dhruv123321.itch.io/the-codfather)  
 
-[Trailer](https://youtube.com)  
+[Trailer](https://youtu.be/51ETT_A7IWw)  
 
 [Press Kit](https://github.com/dogamujde/fishing-game/blob/main/PRESSKIT.md)
 
