@@ -17,7 +17,7 @@
 
 ## Trailer
 
-[Coming soon.](https://youtu.be/497C5m-8DBc)
+[Watch me!.](https://youtu.be/497C5m-8DBc)
 
 
 ## Description
