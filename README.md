@@ -22,10 +22,101 @@ Ten people outside the team played the game, and our notes are in the [playtesti
 
 ## Gameplay Explanation ##
 
-**In this section, explain how the game should be played. Treat this as a manual within a game. Explaining the button mappings and the most optimal gameplay strategy is encouraged.**
+### Overview
 
+The Codfather is a 2D fishing adventure where players explore different areas, catch fish, fight them, and earn experience to unlock new locations. The main goal is to level up, explore the new world, and eventually challenge the Codfather, the legendary boss fish.
 
-**Add it here if you did work that should be factored into your grade but does not fit easily into the proscribed roles! Please include links to resources and descriptions of game-related material that does not fit into roles here.**
+Players begin in the starter area with access to basic fishing spots and weaker fish. As they catch fish and win battles, they earn XP and level up. Higher levels unlock new areas containing stronger fish with more challenging attack patterns.
+
+### Controls
+
+The game is designed to be played using a keyboard and mouse. Controller support is not currently configured.
+
+**Keyboard and Mouse:**
+
+- **Movement:** Use W, A, S, D or the Arrow Keys.
+- **Interact/Fish:** Press **E** near a fishing spot.
+- **Attack:** Press **J** during fish battles.
+- **Dodge:** Press **Space** during fish battles.
+- **Hook a fish:** Press **Space**, **Enter**, or the **Left Mouse Button** when prompted.
+- **Reel in a fish:** Hold **Space**, **Enter**, the **Left Mouse Button**, or the **Up Arrow** to raise the green bar. Release to lower it.
+- **Pause/Settings:** Press **Esc**.
+
+The Accessibility menu can be opened from the title screen or during gameplay to review controls and adjust accessibility settings.
+
+### Fishing
+
+Fishing is the main way to earn experience and progress through the game.
+
+1. Explore the map and look for available fishing spots.
+2. Walk up to a fishing spot and press **E** to begin fishing.
+3. Complete the fishing minigame by following the on-screen instructions.
+4. When a fish bites, press **Space**, **Enter**, or the **Left Mouse Button** when prompted to hook it.
+5. Successfully catching a fish rewards the player with XP and transitions into a fish battle.
+
+During the minigame, hold one of the displayed fishing controls to raise the green bar and release it to lower the bar. Keep the fish inside the green bar until the progress meter fills.
+
+Each fish has its own difficulty, so catching stronger fish becomes more challenging as players explore new areas.
+
+### Fish Battles and Combat
+
+After catching a fish, the player enters a combat arena where they must defeat the fish to earn additional experience.
+
+Players have three hearts during combat. They can attack the fish, dodge incoming attacks, and watch for visual warnings that indicate when an enemy is about to strike.
+
+- **Attack:** Press **J** to damage the fish.
+- **Dodge:** Press **Space** to dash away from incoming attacks and avoid damage.
+- **Watch for warnings:** Fish display visual warnings before performing certain attacks. Use these warnings to time your dodges.
+- **Take advantage of openings:** Attack when the fish finishes its moves and has a chance to recover.
+
+Different fish have unique abilities that require different strategies:
+
+- **Carp:** Uses a bubble shield to block incoming attacks.
+- **Bass:** Performs a double dash that requires players to react to multiple attacks.
+- **Pike:** Uses a shockwave attack that players must dodge.
+
+New-world fish are more aggressive and have additional attack patterns, making combat more challenging as players progress.
+
+If the player loses a battle, they return to the map and keep the XP earned from catching the fish. Winning a battle rewards additional XP.
+
+### Progression and Unlocking New Areas
+
+Experience points are used to increase the player's level. Each level requires more XP than the previous one.
+
+As players level up, previously locked areas become accessible:
+
+- **Level 3:** Unlocks the gate leading to the new world.
+- **Level 4 and Level 5:** Unlock additional sections of the new world through level-locked barriers.
+
+The new world contains stronger fish that reward more XP and introduce more challenging combat encounters.
+
+The ultimate goal is to progress through the available areas and reach the legendary Codfather.
+
+### The Codfather Boss Fight
+
+The Codfather is the final and most challenging encounter in the game. Unlike regular fish, the boss has multiple phases and increasingly difficult attacks.
+
+Players must learn to recognize its attack patterns, avoid incoming damage, and take advantage of opportunities to attack.
+
+The boss fight includes:
+
+- **Bubble Barrage:** Launches multiple bubbles toward the player.
+- **Charge Attacks:** Rushes toward the player after a warning.
+- **Splash Ring:** Creates an area attack that the player must avoid.
+- **Shield Phases:** The boss temporarily protects itself, requiring the player to survive until the shield phase ends.
+- **Tsunami:** Creates a large wave that sweeps across the arena. Players must find and move into the designated safe area to avoid being hit.
+
+As the boss loses health, its attacks become more dangerous. Players should prioritize dodging, recognizing attack warnings, and finding openings to deal damage.
+
+### Tips and Strategies
+
+- Pay attention to the fishing minigame instructions to successfully catch fish.
+- Learn each fish's attack patterns instead of continuously attacking.
+- Watch for visual warnings and dodge when an enemy is preparing to attack.
+- Attack during openings when enemies finish their moves.
+- Try to catch and defeat multiple fish to earn enough XP to unlock new areas.
+- During the Codfather fight, prioritize survival and learn where to stand during its special attacks.
+
 
 # External Code, Ideas, and Structure #
 
