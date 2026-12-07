@@ -16,6 +16,15 @@ The Codfather is a cozy 2D fishing adventure where every cast brings the player 
 
 [Playtesting Observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0)
 
+## Running the Project
+
+The game is built with Godot 4.7.2. To play it in a browser, open our [itch.io page](https://dhruv123321.itch.io/the-codfather) and click Run game. To run it from the source code, clone this repository, open Godot 4.7.2, click Import, and select the `project.godot` file. Then press F5 to start from the title screen.
+
+This README is our design document. The Summary and Gameplay Explanation describe the game, and each team member's section explains the systems they built.
+
+The final code commit is [bb67cc0](https://github.com/dogamujde/fishing-game/commit/bb67cc0fe242194458e57e08b33e6b5770fdb012), which merged the pause menu in PR #44. The commits after it only change the README.
+
+
 ## Playtesting
 
 Ten people outside the team played the game, and our notes are in the [playtesting observations](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0). Players enjoyed the scenery, the Pokémon-style theme, the instructions and how smooth the game felt. Testers wanted more action from the regular fish fights, and one tester found the boss fight quite difficult. Because of these results, we made the regular fish fights more interactive so players build up to the big boss fight.
