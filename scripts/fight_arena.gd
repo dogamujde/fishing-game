@@ -17,9 +17,7 @@ var _fight_camera_zoom: Vector2
 @onready var player: Player = $Player
 @onready var fish: FightFish = $FightFish
 @onready var ground: TileMapLayer = $Ground
-@onready var hearts: HBoxContainer = $HUD/Hearts
 @onready var camera: Camera2D = $Player/Camera2D
-@onready var dodge_meter: ProgressBar = $HUD/DodgeMeter
 
 @onready var sfx_victory: AudioStreamPlayer = $SFXVictory
 @onready var sfx_lose: AudioStreamPlayer = $SFXLose
@@ -74,16 +72,6 @@ func _ready() -> void:
 			"Fight! Walk up to the fish and press {attack} to attack. When a ! shows over the fish, it's about to charge, so press {dodge} to dash out of the way."
 		)
 
-
-func _process(_delta: float) -> void:
-	var full_cooldown := maxf(player.dodge_time + player.dodge_cooldown, 0.001)
-	dodge_meter.value = 1.0 - clampf(player.cooldown_timer / full_cooldown, 0.0, 1.0)
-
-	var heart_size := hearts.get_combined_minimum_size()
-	dodge_meter.position = (hearts.position + Vector2(
-		(heart_size.x - dodge_meter.size.x) / 2.0,
-		heart_size.y + 1.0
-	)).round()
 
 # ==================================================
 # FIRST FIGHT TUTORIAL

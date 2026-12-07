@@ -109,3 +109,14 @@ func level_lock_message(required: int) -> String:
 	
 func interact_button_text() -> String:
 	return "A" if using_controller else "E"
+	
+func start_new_game() -> void:
+	level = 1
+	xp = 0
+	intro_done = false
+	first_fight_tutorial_done = false
+	fight_fish = null
+	catch_xp = 0
+	_pending_fight_xp = 0
+	TextBox.seen_tips.clear()
+	go_to_map(MAP_SCENE)
