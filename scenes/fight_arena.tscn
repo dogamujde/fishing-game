@@ -96,9 +96,11 @@ unique_name_in_owner = true
 process_mode = 3
 stream = ExtResource("11_dfxgk")
 volume_db = -5.0
+bus = &"Music"
 
 [node name="BossMusic" type="AudioStreamPlayer" parent="." unique_id=214093980]
 unique_name_in_owner = true
 process_mode = 3
 stream = ExtResource("12_p21le")
 volume_db = -5.0
+bus = &"Music"

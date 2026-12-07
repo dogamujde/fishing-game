@@ -20,6 +20,11 @@ const CONTROLLER_LABELS := {
 }
 var reduce_motion := false  # other scripts check this before they shake the screen
 
+var pause_rows: VBoxContainer
+var sound_rows: VBoxContainer
+var pause_heading: Label
+var resume_button: Button
+var title_button: Button
 @onready var panel: PanelContainer = $PanelContainer
 @onready var rows: VBoxContainer = $PanelContainer/VBoxContainer
 
@@ -51,11 +56,45 @@ func _ready() -> void:
 	motion_button.toggled.connect(_on_reduce_motion_toggled.bind(motion_button))
 	motion_row.add_child(motion_button)
 	rows.add_child(motion_row)
-	var close_button := _make_button("Close (Esc / Menu / Options)")
-	close_button.pressed.connect(close)
-	rows.add_child(close_button)
+	var accessibility_back_button := _make_button("Back")
+	accessibility_back_button.pressed.connect(_back_from_accessibility)
+	rows.add_child(accessibility_back_button)
 	panel.size = Vector2(176, 0)  # fixed width, and the height grows to fit the rows
 	panel.position = (Vector2(320, 180) - panel.size) / 2  # center it on the screen
+	pause_rows = VBoxContainer.new()
+	pause_rows.add_theme_constant_override("separation", 3)
+	panel.add_child(pause_rows)
+
+	pause_heading = _make_label("Paused", 10)
+	pause_rows.add_child(pause_heading)
+
+	resume_button = _make_button("Resume")
+	resume_button.pressed.connect(close)
+	pause_rows.add_child(resume_button)
+
+	var accessibility_button := _make_button("Accessibility")
+	accessibility_button.pressed.connect(open)
+	pause_rows.add_child(accessibility_button)
+	var sound_button := _make_button("Sound Settings")
+	sound_button.pressed.connect(_open_sound_settings)
+	pause_rows.add_child(sound_button)
+
+	title_button = _make_button("Return to Title")
+	title_button.pressed.connect(_return_to_title)
+	pause_rows.add_child(title_button)
+
+	sound_rows = VBoxContainer.new()
+	sound_rows.add_theme_constant_override("separation", 3)
+	panel.add_child(sound_rows)
+	sound_rows.add_child(_make_label("Sound Settings", 10))
+	sound_rows.add_child(_make_volume_row("Main Volume", "Master"))
+	sound_rows.add_child(_make_volume_row("Music Volume", "Music"))
+
+	var back_button := _make_button("Back")
+	back_button.pressed.connect(_open_pause_menu)
+	sound_rows.add_child(back_button)
+	sound_rows.hide()
+	pause_rows.hide()
 	hide()
 
 
@@ -125,21 +164,83 @@ func _on_reduce_motion_toggled(is_on: bool, button: Button) -> void:
 
 
 func open() -> void:
+	sound_rows.hide()
+	pause_rows.hide()
+	rows.show()
+	_show_menu()
+
+func open_settings() -> void:
+	_open_pause_menu()
+
+func _open_pause_menu() -> void:
+	var scene := get_tree().current_scene
+	var on_title := scene != null and scene.scene_file_path == "res://scenes/ui/title_screen.tscn"
+
+	pause_heading.text = "Settings" if on_title else "Paused"
+	resume_button.text = "Back" if on_title else "Resume"
+	title_button.visible = not on_title
+
+	sound_rows.hide()
+	rows.hide()
+	pause_rows.show()
+	_show_menu()
+	resume_button.grab_focus()
+
+
+func _show_menu() -> void:
+	panel.size = Vector2(176, 0)
+	panel.position = ((Vector2(320, 180) - panel.size) / 2).round()
 	show()
 	get_tree().paused = true
-
-
+	
 func close() -> void:
 	hide()
 	get_tree().paused = false
-
-
+	
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):  # only Esc matters here
+	if not event.is_action_pressed("ui_cancel"):
 		return
+
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+
 	if visible:
-		close()
-		get_viewport().set_input_as_handled()
-	elif not get_tree().paused:  # don't open on top of the text box
-		open()
-		get_viewport().set_input_as_handled()
+		if rows.visible or sound_rows.visible:
+			_open_pause_menu()
+		else:
+			close()
+	elif not get_tree().paused:
+		_open_pause_menu()
+	else:
+		return
+
+	get_viewport().set_input_as_handled()
+	
+func _open_sound_settings() -> void:
+	rows.hide()
+	pause_rows.hide()
+	sound_rows.show()
+	_show_menu()
+
+
+func _make_volume_row(label_text: String, bus_name: String) -> HBoxContainer:
+	var row := _make_row(label_text)
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	var slider := HSlider.new()
+	slider.custom_minimum_size.x = 72
+	slider.max_value = 100
+	slider.step = 1
+	slider.value = AudioServer.get_bus_volume_linear(bus_index) * 100.0
+	slider.value_changed.connect(func(percent: float) -> void:
+		AudioServer.set_bus_volume_linear(bus_index, percent / 100.0)
+	)
+	row.add_child(slider)
+	return row
+	
+func _return_to_title() -> void:
+	close()
+	get_tree().change_scene_to_file.call_deferred("res://scenes/ui/title_screen.tscn")
+	
+func _back_from_accessibility() -> void:
+	_open_pause_menu()

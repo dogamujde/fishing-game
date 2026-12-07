@@ -59,3 +59,4 @@ process_mode = 3
 stream = ExtResource("6_qwa7q")
 volume_db = -4.374
 autoplay = true
+bus = &"Music"
