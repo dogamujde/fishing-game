@@ -643,3 +643,201 @@ I used AI assistance to help draft and debug portions of the GDScript code. I ma
 - https://github.com/dogamujde/fishing-game/blob/main/scripts/player.gd - Player health, damage, and temporary immunity implementation: Shows how enemy attacks interact with player health and damage recovery
 - https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Tutorial changes connecting player controls to fish combat: Shows how the tutorial uses actual enemy behavior to teach combat mechanics
 - https://github.com/dogamujde/fishing-game/blob/main/scripts/fight_arena.gd - Combat arena scene: Shows how the player, fish, and combat environment are connected.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+## Team Member: Bryan Arredondo
+
+**GitHub Username:** bryanarredondo
+
+### Main Role
+
+**User Interface and Input.** I added controller bindings for movement, fishing, combat, and menu navigation. I updated on-screen prompts to match the active input
+device and added keyboard and controller labels to the accessibility page. I also built the title screen and added a pause menu with Sound Settings, Accessibility, 
+and Return to Title. The title screen and pause menu share the same Main Volume and Music Volume controls.
+
+### Sub-Role
+
+**Art Direction and Gameplay Communication.** I worked on the visual presentation of the title screen and used full and empty heart icons to show health during fights, I also made the controls easier to read by showing button labels that match the input device the player is 
+using.
+
+### Contributions outside of roles
+- **New-game state reset.** I updated the game’s startup flow so starting a new run after returning to the title screen resets the player’s level, XP, tutorial progress,
+ and pending fight state.
+- **Audio routing.** I created a dedicated Music bus in Godot and routed the title screen, map, and fight music through it. This lets players adjust the soundtrack 
+separately from the overall game volume.
+
+
+### Joint contributions
+- **Accessibility and settings.** I extended Dhruv’s existing accessibility menu with controller labels and used it as the basis for the shared title and pause settings.
+- **Combat and tutorials.** I integrated my HUD and controller prompts with the team’s existing damage, dodge, and tutorial systems. The combat system reports hits to 
+the HUD, and the tutorial text uses the active input device to display the correct controls.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(1): Interaction Design, Mastered
+
+**Name:** Bryan Arredondo  
+**GitHub Username:** bryanarredondo  
+**Competency:** Interaction Design  
+**Relevant Game System(s):** Controller support
+
+#### Claim
+
+I am claiming Mastered in Interaction Design for making the fishing game’s controls and combat feedback easier to read during play. I added controller support and made 
+on-screen prompts respond when the player switches between keyboard and controller. I also added a hearts HUD so players can see how many hits they can still take 
+during a fish fight.
+
+#### Technical Approach
+
+I mapped controller buttons to the same Godot input actions used by the keyboard. GameState tracks the most recent input device and emits a signal when it changes. 
+The fishing minigame and tutorial text use that state to show the right button for the current action. For example, when a fish bites, the cue tells a keyboard player 
+to press Space and a controller player to press the corresponding face button. I also updated the accessibility menu to show keyboard and controller bindings side by 
+side, so players can look up controls before they need them [36b86fa](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab)
+For combat, I connected the hearts HUD to the player’s hit signal. A fight starts with three full hearts, and one becomes empty each time the player takes damage. 
+When the final heart empties, the fight ends. Full and empty heart icons show both the player’s remaining health and how much they’ve lost. 
+[d9b7cb1](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c)
+#### Development and Iteration
+The original fishing tutorial told players to press Space to hook a fish. Once I added controller bindings, that instruction could point to the wrong control during a 
+timed interaction. I replaced the fixed key name with a prompt that updates when the player changes devices and applied the same approach to reeling and combat 
+instructions. ([36b86fa](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab)).
+
+#### Testing and Evaluation
+I tested the controls with both keyboard and controller across the title screen, fishing map, fishing minigame, and fight arena. I checked menu navigation, movement, 
+interacting with fishing spots, hooking and reeling, attacking, and dodging. Wherever the game showed an action prompt, I switched between keyboard and controller and 
+checked that the prompt updated to match the active device. For example, the bite prompt showed Space when I used the keyboard and the A button when I switched to 
+controller.
+
+#### Your Contribution
+I added the controller bindings and input-device tracking, updated the in-game prompts and accessibility labels, and implemented the hearts HUD. I built on the team’s 
+existing accessibility menu, tutorial text box, and combat system. I used ChatGPT to help generate and revise GDScript for displaying keyboard and controller prompts. 
+
+#### Supporting Evidence
+- [36b86fa](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab) — Added controller support and updated prompts to match the 
+input device.
+- [d9b7cb1](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c) — Added the hearts HUD that updates when the player takes damage.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(2): Design Context, Mastered
+
+**Name:** Bryan Arredondo  
+**GitHub Username:** bryanarredondo  
+**Competency:** Design Context  
+**Relevant Game System(s):** Keyboard and controller input, fishing prompts, and the pause menu
+
+#### Claim
+I am claiming Mastered in Design Context for adapting our fishing game to familiar Xbox and PlayStation controller conventions. I used the same primary button for 
+confirming a menu choice and interacting in the game, gave players the option to move with the left stick or D-pad, and labeled the controls using the markings players 
+see on each controller.
+
+#### Technical Approach
+On Xbox, the bottom face button, **A**, is commonly used to confirm. On PlayStation, the button in the same position is **Cross (✕)**. Cross has long been used to 
+confirm in PlayStation releases. I followed the bottom-button convention by mapping **A / Cross** to menu selection, interaction, and hooking a fish. The first button 
+a controller player uses to start the game is also the button they use for its main interaction.
+[Commit `36b86fa`](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab)
+I mapped movement to the **left stick and D-pad** and used **Menu / Options** to open the in-game menu. In combat, I put attack on **RB / R1** and dodge on
+ **B / Circle**. That placement lets a player move with their left thumb, attack with their right index finger, and keep their right thumb near dodge. The accessibility 
+page lists both platforms’ button names so players can identify the correct input on the controller they’re holding. 
+[Commit `36b86fa`](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab)
+
+#### Development and Iteration
+The fishing instructions originally named keyboard keys directly. After adding controller mappings, I made the prompts change with the active device so the bite cue 
+could tell players which button to press during the short window to hook a fish. I also included PlayStation symbols alongside Xbox labels in the accessibility menu. 
+[My controller commit](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab)
+
+#### Testing and Evaluation
+I checked keyboard and controller inputs across the title screen, map, fishing minigame, and fight arena. I tested menu selection, movement, hooking, attacking, and 
+dodging. Where prompts were visible, I switched input devices and checked that the labels changed with them. For example, the bite cue showed **Space** for keyboard 
+input and the corresponding face button for controller input.
+
+
+#### Your Contribution
+I added the controller mappings, updated the prompts to use the active input device, and added controller-specific labels to the existing accessibility menu. I used 
+ChatGPT to help draft and troubleshoot the GDScript that displays Xbox and PlayStation button labels in the accessibility menu and gameplay prompts.
+
+#### Supporting Evidence
+- [36b86fa](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab) — My controller mappings, device-aware prompts, and accessibility 
+labels.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(3): Engine Usage, Mastered
+
+**Name:** Bryan Arredondo  
+**GitHub Username:** bryanarredondo  
+**Competency:** Engine Usage  
+**Relevant Game System(s):** Pause menu, sound settings, controller input, and fight HUD
+
+#### Claim
+I am claiming Mastered in Engine Usage for using Godot’s scene tree, audio buses, Input Map, and signals to build features that work across the fishing game. My main 
+contribution was a shared settings menu that players can open from the title screen or during gameplay. I also added controller support and a fight HUD that updates 
+when the player takes damage.
+
+#### Technical Approach
+I extended the existing accessibility menu, which is loaded as a `CanvasLayer` autoload, to share settings pages between the title screen and gameplay. During play, 
+pressing Esc or Menu/Options opens a pause menu with Resume, Sound Settings, Accessibility, and Return to Title. I used `SceneTree.paused` to stop gameplay and kept 
+the menu in `PROCESS_MODE_ALWAYS` so its buttons still work. Return to Title unpauses the scene tree before changing scenes, and Start Game resets run-specific state 
+through the `GameState` autoload. [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818)
+
+For the volume sliders, I routed the soundtrack through a **Music** bus that feeds into **Master**. The Music Volume slider changes the soundtrack level, while Main 
+Volume adjusts the full mix, including sound effects. Both the title screen and pause menu access the same audio buses, so changes carry across scene transitions during 
+the session. [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818)
+
+I also added controller bindings to the existing Godot Input Map actions. The `GameState` autoload tracks which device the player is using and emits a signal when it 
+changes. The fishing minigame and tutorial text use that signal to update their prompts. In the fight arena, I connected the player’s `got_hit` signal to the hearts 
+HUD so it reflects the damage the player has taken. [Controller support](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab) · 
+[Fight HUD](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c)
+
+#### Development and Iteration
+Esc originally opened the accessibility page directly. As I added sound settings and Return to Title, I introduced a pause menu so players could choose which page to 
+open. I made Back return to the parent menu and reused the settings pages from the title screen. That let both entry points share the slider code and accessibility 
+controls. [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818)
+
+#### Testing and Evaluation
+I checked that Esc opened the pause menu during gameplay and that I could open Accessibility, go back, and resume. I tested the Music bus by muting it and checking 
+that the title soundtrack went silent. For controller support, I switched between keyboard and controller across the title screen, map, fishing minigame, and fight 
+arena and checked that the visible prompts followed the active device.
+
+#### Your Contribution
+I extended the team’s accessibility menu to add the pause flow, sound settings, and Return to Title. I set up the Music bus and connected the volume sliders. I also 
+implemented controller input tracking, device-aware prompts, and the fight hearts HUD. I used ChatGPT to work through Godot implementation steps and review the menu 
+and input changes.
+
+#### Supporting Evidence
+- [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818) — Shared title and pause settings, scene transitions, and the 
+Main Volume and Music Volume sliders.
+- [36b86fa](https://github.com/dogamujde/fishing-game/commit/36b86fa89af8e4159711617d1655f2146da678ab) — Controller bindings, device tracking, and signal-driven prompt 
+updates.
+- [d9b7cb1](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c) — Fight HUD and heart updates connected to the player’s hit signal.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(4): Versioning and Team Development, Mastered
+
+**Name:** Bryan Arredondo  
+**GitHub Username:** bryanarredondo  
+**Competency:** Versioning and Team Development  
+**Relevant Game System(s):** Title screen, fight HUD, pause menu, and sound settings
+
+#### Claim
+I am claiming Mastered in Versioning and Team Development for using feature branches, focused commits, and pull requests to integrate my UI work into our team’s 
+fishing game. I organized commits around individual changes so teammates could see what each change did and review it in context.
+
+#### Technical Approach
+I developed the title screen and hearts HUD on the `bryan/game-screens-and-hud` branch. I committed the hearts HUD and the title screen separately because they affected
+ different parts of the game. I submitted both through PR 20, which a teammate merged into `main`. The pull request shows how my work moved from a feature branch into 
+the shared project. [Hearts commit](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c) · 
+[Title screen commit](https://github.com/dogamujde/fishing-game/commit/97ff09f) · [PR #20](https://github.com/dogamujde/fishing-game/pull/20)
+
+#### Development and Iteration
+For the pause and settings work, I had two changes in `scenes/fight_arena.tscn`. One routed the fight and boss music to the Music bus, and the other removed the 
+orange dodge meter. I used GitHub Desktop’s line selection to include the audio routing in the settings commit and leave the meter removal out of that commit. 
+This gave teammates one diff to review for the pause menu and sound settings, even though another change touched the same scene. 
+[Settings commit `4c13098`](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818)
+
+#### Your Contribution
+I implemented the UI changes, organized them into commits, and submitted the title screen and hearts HUD for integration. A teammate merged PRs.
+
+#### Supporting Evidence
+- [d9b7cb1](https://github.com/dogamujde/fishing-game/commit/d9b7cb181ac7ee6fcf0698ee0a361eab5720673c) — Added the fight hearts HUD.
+- [97ff09f](https://github.com/dogamujde/fishing-game/commit/97ff09f) — Added the title screen as a separate commit.
+- [PR #20](https://github.com/dogamujde/fishing-game/pull/20) — Integrated the title screen and hearts HUD from my feature branch.
+- [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818) — Grouped the pause menu and sound settings in a focused commit.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
