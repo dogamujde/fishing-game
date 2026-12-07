@@ -24,6 +24,11 @@ This README is our design document. The Summary and Gameplay Explanation describ
 
 The final code commit is [bb67cc0](https://github.com/dogamujde/fishing-game/commit/bb67cc0fe242194458e57e08b33e6b5770fdb012), which merged the pause menu in PR #44. The commits after it only change the README.
 
+### Known Problems
+
+- The Codfather boss fight is very difficult, which also came up in playtesting.
+- The fight and boss music do not loop, so a long fight goes quiet when its song ends.
+- The new world's music ignores the Music Volume slider, and only Main Volume changes it.
 
 ## Playtesting
 
