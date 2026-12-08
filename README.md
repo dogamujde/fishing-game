@@ -28,7 +28,6 @@ The final code commit is [bb67cc0](https://github.com/dogamujde/fishing-game/com
 
 - The Codfather boss fight is very difficult, which also came up in playtesting.
 - The fight and boss music do not loop, so a long fight goes quiet when its song ends.
-- The new world's music ignores the Music Volume slider, and only Main Volume changes it.
 
 ## Playtesting
 
