@@ -1112,3 +1112,127 @@ I resolved merge and code conflicts multiple times peacefully without overwritin
 - https://github.com/dogamujde/fishing-game/commit/a4a0d03a1d207eb9d1fb07ba1d6f16cd11b3b34a - Fixed code conflict and kept Doga's hitstop and my hurt sfx
 - https://github.com/dogamujde/fishing-game/commit/a2820d79bc19d813f8412bc47e116786952aa22a - fixed merge conflict and kept Bryans's dodge meter with my audio nodes as well as combining my music code with Jason's new boss intro
 - https://github.com/dogamujde/fishing-game/commit/c976af7240fa17e33a26fbc02ef02032c7845d98 - Fixed merged conflict, deleting an outdated font, and keeping my code for the title screen music as well
+
+---
+
+## Team Member: Jason Liang
+
+**GitHub Username:** Afit-Liana
+
+### Competency Claim(1): Debugging and Testing Mastered
+
+**Relevant Game System(s):** Boss intro, fight arena, accessibility settings
+
+#### Claim
+
+I am claiming **Mastered** in Debugging and Testing for the boss intro's transition into combat. I specified that the player could skip with either input method and that Reduce Motion should affect only the camera. Changing the setting during the intro adds another case. The camera has to reset while the current line stays on screen.
+
+#### Technical Approach
+
+The revised intro separates camera motion from dialogue playback. Natural completion and both skip inputs use the same cleanup path, which restores the camera, player and boss processing, and the combat HUD. The Reduce Motion change uses the camera reset on its own, so it can interrupt the camera tween while the dialogue continues.
+
+#### Testing and Evaluation
+
+The Godot harness loads the real arena and checks the actors, camera, and HUD before and after the transition. At 1280 × 720 and 20 fps, normal playback and reduced-motion playback each showed all three lines and started the fight on frames 146 and 147, respectively. `X` started combat on the same frame as the injected input. A separate test changed Reduce Motion mid-intro, confirmed the dialogue remained visible, and then clicked **Skip** and checked that control returned. In the regular fish test, the combat HUD was visible and the boss intro did not load. The run reported zero failures.
+
+#### Your Contribution
+
+I defined the acceptance behavior and reviewed the rendered previews. Codex assisted with the implementation and wrote and ran the Godot harness.
+
+#### Supporting Evidence
+
+- [PR #35 and its verification summary](https://github.com/dogamujde/fishing-game/pull/35)
+- [Arena setup and cleanup for the intro](https://github.com/dogamujde/fishing-game/blob/4509566d0958ad7f1ddfba24427c95085d286846/scripts/fight_arena.gd#L56-L115)
+- [Dialogue progression and skip handling](https://github.com/dogamujde/fishing-game/blob/4509566d0958ad7f1ddfba24427c95085d286846/scripts/boss_intro.gd)
+
+---
+
+### Competency Claim(2): Interaction Loops Mastered
+
+**Relevant Game System(s):** Fishing spots, player animation, fishing minigame, battle results, map return
+
+#### Claim
+
+I am claiming **Mastered** in Interaction Loops for the feedback that connects exploration, fishing, combat, and the return to the map. I focused on making it clear when the player can act, when the game is waiting for a result, and what they earned.
+
+#### Technical Approach
+
+From a distance the player sees a fish icon on the water. Close to shore the bubble switches to **Press E to fish**. On interaction, the player faces nearby water and casts in that direction. The waiting frames loop while the minigame is active. A successful catch plays the reel-in frames before the fight, which gives the player a visible confirmation between the two scenes. During the fight, attacks and dodges have distinct poses. At the end, the result card shows victory or defeat and lists catch XP and fight XP separately, so a lost fight can still show the reward earned from the catch. Confirming the card returns the player to the previous map position, where they can choose the next spot.
+
+#### Testing and Evaluation
+
+PR #23 records coverage of all seven fishing prompts, the animation sequence, both battle outcomes, and the return position. It also records a repeat-confirmation check for one-time XP payout.
+
+#### Your Contribution
+
+I directed and reviewed the prompts, animations, and result cards, with Codex assisting on assets, implementation, and verification. Joseph built the minigame, Dhruv built the underlying scene flow and XP system, and Doga and David worked on the combat mechanics.
+
+#### Supporting Evidence
+
+- [PR #23 validation](https://github.com/dogamujde/fishing-game/pull/23)
+- [Fishing and combat animations](https://github.com/dogamujde/fishing-game/commit/296684c440783394607d85c18860319b7a1e9f44)
+- [Battle result cards](https://github.com/dogamujde/fishing-game/blob/ed9e54083ad87914943089663248096350e04ce6/scripts/battle_result.gd)
+
+---
+
+### Competency Claim(3): Evaluation and Iteration Mastered
+
+**Relevant Game System(s):** Player sprites, fishing prompts, fish animation, minimaps
+
+#### Claim
+
+I am claiming **Mastered** in Evaluation and Iteration for using actual-size previews and in-game feedback to revise the readability of the player, fishing spots, fish, and minimaps. I used a different check for each problem so the revision could be judged against the original issue.
+
+#### Development and Iteration
+
+In the enlarged player preview, details looked clearer than they did at gameplay size. I asked for actual-size renders, then called out the tilted hat, missing eyes, and the off-center side views with missing hair. For the fishing prompt, I observed that the text appeared too early and requested one quarter of the previous trigger distance. I wanted the fish icon to identify the location until the player was close enough to interact.
+
+The minimap initially took up too much HUD space and left blank strips on either side. I asked for a smaller footprint and one-pixel gray and black outlines that follow the map's silhouette. I also rejected the first fish idle preview because the tail moved vertically and directed the next pass toward a forward-and-back sweep along the fish's body.
+
+#### Testing and Evaluation
+
+I reviewed the revised player directions at gameplay size and checked that the minimap outline followed the map. I compared successive previews to evaluate the visual changes.
+
+#### Your Contribution
+
+I identified the problems, specified the changes, and reviewed the updated previews. Codex assisted with asset generation and integration.
+
+#### Supporting Evidence
+
+- [Player revisions](https://github.com/dogamujde/fishing-game/commit/296684c440783394607d85c18860319b7a1e9f44)
+- [Fitted minimaps](https://github.com/dogamujde/fishing-game/commit/7f4679e91763bcf195b0832142f9bac0ceaf2b20)
+- [Fishing prompt and fish animation revisions](https://github.com/dogamujde/fishing-game/commit/ed9e54083ad87914943089663248096350e04ce6)
+
+---
+
+### Competency Claim(4): Versioning and Team Development Developed
+
+**Relevant Game System(s):** Team Git workflow, shared Godot scenes and fish resources, boss intro integration
+
+#### Claim
+
+I am claiming **Developed** in Versioning and Team Development for taking changes through the team's branch and pull request process across three stages of the project. My work crossed shared Godot scenes, scripts, and fish resources, so the PRs needed to explain dependencies and give teammates ways to check the changes.
+
+#### Technical Approach
+
+In PR #9, I documented the temporary fishing completion behavior and where Joseph's minigame would connect. That gave the next contributor a specific handoff. For PR #23, I split the work into three commits for player and terrain art, map routes and minimaps, and fish animation and battle results. I documented validation that covered both the assets and the systems that use them, including fishing prompts, level-gated routes, and returning from combat.
+
+#### Development and Iteration
+
+For PR #35, the cutscene branch was rebased onto the updated `main` and integrated with the team's existing Reduce Motion setting. The PR contains only the cutscene and its integration files.
+
+#### Testing and Evaluation
+
+The Godot checks were rerun on the rebased branch, and GitHub Actions passed the web build. PRs #9, #23, and #35 were merged into `main`.
+
+#### Your Contribution
+
+I set the scope of my branches and approved the changes for submission. Codex assisted with Git operations and verification. Dhruv maintained the team workflow and handled the separate fish-resource integration fix in PR #28.
+
+#### Supporting Evidence
+
+- [PR #9 handoff](https://github.com/dogamujde/fishing-game/pull/9)
+- [PR #23 commit breakdown](https://github.com/dogamujde/fishing-game/pull/23/commits)
+- [PR #35 file list](https://github.com/dogamujde/fishing-game/pull/35/files)
+- [Passing web build for PR #35](https://github.com/dogamujde/fishing-game/actions/runs/47272765705/job/144839109324)
+- [PR #28 integration fix](https://github.com/dogamujde/fishing-game/pull/28)
