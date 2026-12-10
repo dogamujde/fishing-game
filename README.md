@@ -544,6 +544,49 @@ All the systems above are my code, except the later change by Dhruv that I menti
 - [PR #33](https://github.com/dogamujde/fishing-game/pull/33): hitstop with Engine.time_scale
 
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(5): Versioning and Team Development Mastered
+
+**Name:** Doga Mujde  
+**GitHub Username:** dogamujde  
+**Competency:** Versioning and Team Development  
+**Relevant Game System(s):** team Git workflow for my features (fight arena, level gate, game feel)  
+
+#### Claim
+
+I am claiming **Mastered** in Versioning and Team Development for how I used Git and our team's branch and pull request process to deliver my features. I worked on one branch per feature, kept commits small, sent every change through a PR that Dhruv reviewed and merged, and changed how I branched after my first PR caused merge conflicts.
+
+#### Technical Approach
+
+- **One branch per feature.** `doga/fight-arena`, `doga/level-gate` and `doga/game-feel`. Each branch only holds one feature, so a reviewer can check it without other changes mixed in.
+- **Small commits with clear messages.** Each commit does one thing and the message says what it does, for example [e27e599](https://github.com/dogamujde/fishing-game/commit/e27e599) "add dodge dash with cooldown and iframes, only on in fight arena" and [8ff8aa8](https://github.com/dogamujde/fishing-game/commit/8ff8aa8914f7ea74326309cc48102d80b59dc482) "add dodge input buffer so a slightly early dodge press isnt lost". If one change breaks something, it can be found and reverted alone.
+- **Review before merge.** I never merged my own PRs. Dhruv (our producer) reviewed and merged all of them.
+- **Making review easy.** In [PR #33](https://github.com/dogamujde/fishing-game/pull/33) I put before and after videos in the description, so the reviewer could see the change without running the branch.
+- **One PR for related changes.** The hit grace, hitstop and dodge buffer all change `player.gd` and the fight feel, so I put them in one PR with four separate commits instead of three PRs. This way they could be tested together, and each commit still shows one change.
+
+#### Development and Iteration
+
+- When I first set up the repo, I pushed my first commits straight to main (project setup, [player movement](https://github.com/dogamujde/fishing-game/commit/422536792c8c2cd41fbb5f4ca5c5f1c039a1f631), [fishing spot](https://github.com/dogamujde/fishing-game/commit/c045d9b91726250c69ab5ff7cba0edcc201dc777)). This was before we had a branch rule. After the team agreed on branches and PRs, all my work went through PRs.
+- My fight arena branch ([PR #11](https://github.com/dogamujde/fishing-game/pull/11)) started from an older main. While I worked on it, other PRs changed the same files, so when Dhruv merged it there were conflicts in `project.godot` and `scripts/player.gd` ([753e386](https://github.com/dogamujde/fishing-game/commit/753e3860bd8fee924a38364407b94e548e6a3cbf), merged as [PR #13](https://github.com/dogamujde/fishing-game/pull/13)), and some leftover conflict markers had to be fixed in [PR #14](https://github.com/dogamujde/fishing-game/pull/14).
+- I learned from this. After that I started each new branch from the latest main: `doga/level-gate` from main right after PR #18, and `doga/game-feel` from main on Dec 1. Both [PR #19](https://github.com/dogamujde/fishing-game/pull/19) and [PR #33](https://github.com/dogamujde/fishing-game/pull/33) merged with no conflicts.
+- When I found that hitstop also played on a blocked hit, I added the fix as a fourth commit on the same open PR ([2ec4c2b](https://github.com/dogamujde/fishing-game/commit/2ec4c2b19fd729f42969554c8eba1226456062b3)) instead of opening a new PR, so the reviewer saw the full feature in one place.
+
+#### Testing and Evaluation
+
+I ran and tested every branch in Godot before opening its PR, so main never got untested code from me. I compare my PRs by how they merged: the fight arena PR needed two extra merge commits and a fix PR from Dhruv, while my two later PRs merged cleanly. One limit: I did not resolve the fight arena conflict myself, Dhruv did, so my evidence is mainly about avoiding conflicts, not fixing them.
+
+#### Your Contribution
+
+The branches, commits and PRs above are mine. Dhruv set up the team branch rules, reviewed my PRs and did the merges. I used Claude (AI) to help plan the work and draft code and commit messages. I typed, tested and committed everything myself.
+
+#### Supporting Evidence
+
+- [PR #11](https://github.com/dogamujde/fishing-game/pull/11): fight arena, the PR that had conflicts
+- [PR #14](https://github.com/dogamujde/fishing-game/pull/14): Dhruv's fix for the leftover conflict markers
+- [PR #19](https://github.com/dogamujde/fishing-game/pull/19): level gate, merged with no conflicts ([merge commit](https://github.com/dogamujde/fishing-game/commit/1bda851cae6fe7d1665a6e9456bc583aee19758b))
+- [PR #33](https://github.com/dogamujde/fishing-game/pull/33): game feel, four small commits and before/after videos ([merge commit](https://github.com/dogamujde/fishing-game/commit/6d86b2d85ed4542620e1f2c3353e7625ca1b41e3))
+- Branches: [doga/level-gate](https://github.com/dogamujde/fishing-game/tree/doga/level-gate), [doga/game-feel](https://github.com/dogamujde/fishing-game/tree/doga/game-feel)
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
