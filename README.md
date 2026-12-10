@@ -344,6 +344,94 @@ I used Claude, an AI assistant, to draft the attack states, the warning drawing,
 - https://github.com/dogamujde/fishing-game/blob/84c3a783e727c4398499554f68695af164c7a88e/scripts/level_barrier.gd#L42-L51 - The fence lock and unlock messages.
 - https://github.com/dogamujde/fishing-game/pull/31 - David's change that makes new world fish attack sooner, after my request.
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(5): Evaluation and Iteration Developed
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Evaluation and Iteration  
+**Relevant Game System(s):** Fight balance, automated test fights, and our ten playtests  
+
+
+#### Claim
+
+I am claiming Developed in Evaluation and Iteration for testing how our fights actually played multiple times, finding problems, and changing the game because of what I found.
+
+#### Technical Approach
+
+I tested the game in two ways. First, I used automated test fights that played the fight scene by themselves and tracked how long each fight lasted and whether the fish ever got to attack. Second, ten people outside our team played the game, and we wrote down what they did and said using the course's playtest form. I made the [playtest doc](https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0) and ran three of the sessions myself.
+
+#### Development and Iteration
+
+The test fights showed a problem I didn't expect. A player who attacked fast could kill a normal fish in about two seconds, before it ever wound up to attack. That meant those players would never see the ! warning or need to dodge. I didn't want to make the first fish harder, since the Carp is where players learn to fight. So I kept the Carp easy and asked David to make the new world fish fight back sooner. His [PR #31](https://github.com/dogamujde/fishing-game/pull/31) makes their [first attack start within 1.4 seconds](https://github.com/dogamujde/fishing-game/blob/5cb3f00ede2cc026b5978f81a7b4ff83f377cf2a/scripts/fight_fish.gd#L184-L197), while the Carp keeps its slower timing.
+
+
+#### Testing and Evaluation
+
+The playtests showed what was working and what wasn't. Players liked the scenery, the Pokémon style, the instructions and how smooth the game felt. Testers also wanted more action in the regular fights, and one tester found the boss fight really hard. We didn't have time to rebalance the boss before the final build, so I listed it as a [known problem](https://github.com/dogamujde/fishing-game/blob/537a6da7a06df07e0128d155c8550a46ff6a7254/README.md#known-problems) in the README. If I kept working on the game, I would make the starter fights a little faster and make the boss easier.
+
+
+#### Your Contribution
+
+I made the playtest doc, ran three of the playtests, decided to keep the Carp easy, and asked David for the new world change. David wrote the code in PR #31, and my teammates ran the rest of the playtests.
+
+I did utilize AI to help me write and run the automated test fights and to help summarize some of the playtest notes. I looked at the results myself and decided what we should change.
+
+#### Supporting Evidence
+
+- https://docs.google.com/document/d/1GjIGH7jd7GzF63RtdqwTHtNUtiku4ffCDtJGoqh9384/edit?tab=t.0 - Our notes from the ten playtests.
+- https://github.com/dogamujde/fishing-game/pull/31 - David's change that makes new world fish attack sooner, after my request.
+- https://github.com/dogamujde/fishing-game/blob/5cb3f00ede2cc026b5978f81a7b4ff83f377cf2a/scripts/fight_fish.gd#L184-L197 - The new world fish attack within 1.4 seconds, while the Carp keeps its normal timing.
+- https://github.com/dogamujde/fishing-game/blob/537a6da7a06df07e0128d155c8550a46ff6a7254/README.md#playtesting - Our playtest summary.
+- https://github.com/dogamujde/fishing-game/blob/537a6da7a06df07e0128d155c8550a46ff6a7254/README.md#known-problems - The boss difficulty listed as a known problem.
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+### Competency Claim(6): Code Standards and Review Developed
+
+**Name:** Dhruv Sharma  
+**GitHub Username:** dvsharma123 and dsharma136 (Commits I made from my computer show as dsharma136, and my pull request merges and edits on GitHub show as dvsharma123.) 
+**Competency:** Code Standards and Review  
+**Relevant Game System(s):** Pull request reviews, the boss fight merge, controller button labels, and our repository file rules  
+
+#### Claim
+
+I am claiming Developed in Code Standards and Review for reviewing my teammates' code before it went into main, catching problems that would have broken the game, and keeping our files consistent.
+
+#### Technical Approach
+
+Before I merged a teammate's pull request, I read the changed files and ran the game to check them. I looked for code that clashed with someone else's work, code that would only break in the web build, and files that Git might merge the wrong way.
+
+I also set a rule for our files. Our team worked on both Windows and Mac, and Godot saves files with LF line endings. I added a [.gitattributes](https://github.com/dogamujde/fishing-game/commit/2b248ddbd762251e96c97a42f11ec27c9f8da04a) rule so every file is saved the same way, which stops one computer from changing every line of a file and making a small edit look huge. In my own scripts, I made sure to use typed variables and kept comments short and only on lines that aren't obvious for code clarity, like the boss's [take_hit](https://github.com/dogamujde/fishing-game/blob/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9/scripts/boss_fish.gd#L21-L23), which explains why the boss doesn't flinch.
+
+#### Development and Iteration
+
+My biggest review was Jason's boss cutscene in [PR #35](https://github.com/dogamujde/fishing-game/pull/35) and Bryan's boss tips and controller support in [PR #39](https://github.com/dogamujde/fishing-game/pull/39). Both changed the same part of `fight_arena.gd`, and each one had its own `_play_boss_intro` function, so they conflicted with each other and with David's new tutorial. After the merge, Git also put Bryan's boss tips inside the first fight tutorial without any conflict marker, so they would have shown up in the player's first Carp fight instead of the boss fight. I kept Jason's cutscene and [moved Bryan's four tips](https://github.com/dogamujde/fishing-game/blob/29a5dac02b6d24353c716d462465c3db2fba4103/scripts/fight_arena.gd#L263-L295) into `_finish_boss_intro`, so they show right after the cutscene.
+
+I also caught a problem that only shows up online. Bryan's controller labels used symbols like ✕ and ○, but our fonts don't have those symbols, so in the itch.io build they would have shown up as empty boxes. I [changed them to plain letters](https://github.com/dogamujde/fishing-game/commit/81d14245336017046a2dd670fe3860e08b0e2ce1) like A, RB and B.
+
+
+#### Testing and Evaluation
+
+After the fixes, I tested a boss fight to make sure the cutscene plays first and then the four tips, and a normal fight to make sure David's tutorial still runs. I also checked that the tips show the right button letters. Then I merged everything in [PR #40](https://github.com/dogamujde/fishing-game/pull/40).
+
+One thing I could've done better is leave my feedback as comments on the pull requests. I mostly fixed the problems myself and told the team in Discord, so Bryan and Jason didn't get a chance to fix their own code.
+
+
+#### Your Contribution
+
+Jason and Bryan wrote the cutscene, the tips and the controller support. I reviewed their pull requests, combined them, moved the boss tips, swapped the labels, and added the .gitattributes rule.
+
+I did utilize AI to help review the merged code, write the combined `fight_arena.gd`, along with running automated checks, which is how we found where the boss tips ended up. I decided how to combine the two pull requests, applied the changes, and tested the game myself before merging.
+
+
+#### Supporting Evidence
+
+- https://github.com/dogamujde/fishing-game/pull/40 - My merge of Jason's and Bryan's pull requests with the fixes.
+- https://github.com/dogamujde/fishing-game/blob/29a5dac02b6d24353c716d462465c3db2fba4103/scripts/fight_arena.gd#L263-L295 - Bryan's four boss tips, moved to after Jason's cutscene.
+- https://github.com/dogamujde/fishing-game/commit/81d14245336017046a2dd670fe3860e08b0e2ce1 - Plain button labels that show up in the web build.
+- https://github.com/dogamujde/fishing-game/commit/2b248ddbd762251e96c97a42f11ec27c9f8da04a - The .gitattributes rule for line endings.
+- https://github.com/dogamujde/fishing-game/blob/7f9c6f6133a2679321361b9b2e25a6cd9dc19ba9/scripts/boss_fish.gd#L21-L23 - An example of my short comments on lines that aren't obvious.
+
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
