@@ -286,7 +286,7 @@ Reduce motion isn't saved between sessions, the boss intro's zoom still plays wi
 
 I built the menu and Reduce motion, wired Bryan's Settings button to the menu, added the check to Joseph's and David's shake functions, and set up the itch.io page and its embed.
 
-I used AI to help me understand how I can fulfill my role and make the game more accessible when Claude suggested Reduce motion and the single-threaded export. I worked with Claude to draft the menu and workflow code, and ran automated checks. 
+I used AI to help me understand how I can fulfill my role and make the game more accessible when Claude suggested Reduce motion and the single-threaded export. After reviewing my options, I decided to add both. Along with this, I also worked with Claude to draft the menu and workflow code, and ran automated checks. 
 
 #### Supporting Evidence
 
