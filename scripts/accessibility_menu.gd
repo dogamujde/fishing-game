@@ -25,6 +25,9 @@ var sound_rows: VBoxContainer
 var pause_heading: Label
 var resume_button: Button
 var title_button: Button
+var previous_focus: Control
+var sound_button: Button
+var main_volume_slider: HSlider
 @onready var panel: PanelContainer = $PanelContainer
 @onready var rows: VBoxContainer = $PanelContainer/VBoxContainer
 
@@ -75,7 +78,7 @@ func _ready() -> void:
 	var accessibility_button := _make_button("Accessibility")
 	accessibility_button.pressed.connect(open)
 	pause_rows.add_child(accessibility_button)
-	var sound_button := _make_button("Sound Settings")
+	sound_button = _make_button("Sound Settings")
 	sound_button.pressed.connect(_open_sound_settings)
 	pause_rows.add_child(sound_button)
 
@@ -87,11 +90,11 @@ func _ready() -> void:
 	sound_rows.add_theme_constant_override("separation", 3)
 	panel.add_child(sound_rows)
 	sound_rows.add_child(_make_label("Sound Settings", 10))
-	sound_rows.add_child(_make_volume_row("Main Volume", "Master"))
-	sound_rows.add_child(_make_volume_row("Music Volume", "Music"))
+	main_volume_slider = _add_volume_row("Main Volume", "Master")
+	_add_volume_row("Music Volume", "Music")
 
 	var back_button := _make_button("Back")
-	back_button.pressed.connect(_open_pause_menu)
+	back_button.pressed.connect(_back_from_sound_settings)
 	sound_rows.add_child(back_button)
 	sound_rows.hide()
 	pause_rows.hide()
@@ -188,6 +191,8 @@ func _open_pause_menu() -> void:
 
 
 func _show_menu() -> void:
+	if not visible:
+		previous_focus = get_viewport().gui_get_focus_owner()
 	panel.size = Vector2(176, 0)
 	panel.position = ((Vector2(320, 180) - panel.size) / 2).round()
 	show()
@@ -196,17 +201,26 @@ func _show_menu() -> void:
 func close() -> void:
 	hide()
 	get_tree().paused = false
+	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
+		previous_focus.grab_focus()
+	previous_focus = null
 	
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
+	var controller_back: bool = (
+		event is InputEventJoypadButton
+		and event.button_index == JOY_BUTTON_B
+		and event.pressed
+	)
+	if not event.is_action_pressed("ui_cancel") and not (visible and controller_back):
 		return
 
-	var scene := get_tree().current_scene
-	if scene == null:
+	if get_tree().current_scene == null:
 		return
 
 	if visible:
-		if rows.visible or sound_rows.visible:
+		if sound_rows.visible:
+			_back_from_sound_settings()
+		elif rows.visible:
 			_open_pause_menu()
 		else:
 			close()
@@ -222,12 +236,18 @@ func _open_sound_settings() -> void:
 	pause_rows.hide()
 	sound_rows.show()
 	_show_menu()
+	main_volume_slider.grab_focus()
+	
+func _back_from_sound_settings() -> void:
+	_open_pause_menu()
+	sound_button.grab_focus()
 
 
-func _make_volume_row(label_text: String, bus_name: String) -> HBoxContainer:
+func _add_volume_row(label_text: String, bus_name: String) -> HSlider:
 	var row := _make_row(label_text)
 	var bus_index := AudioServer.get_bus_index(bus_name)
 	var slider := HSlider.new()
+	slider.focus_mode = Control.FOCUS_ALL
 	slider.custom_minimum_size.x = 72
 	slider.max_value = 100
 	slider.step = 1
@@ -235,8 +255,24 @@ func _make_volume_row(label_text: String, bus_name: String) -> HBoxContainer:
 	slider.value_changed.connect(func(percent: float) -> void:
 		AudioServer.set_bus_volume_linear(bus_index, percent / 100.0)
 	)
+	slider.gui_input.connect(_adjust_volume_with_controller.bind(slider))
 	row.add_child(slider)
-	return row
+	sound_rows.add_child(row)
+	return slider
+
+
+func _adjust_volume_with_controller(event: InputEvent, slider: HSlider) -> void:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return
+
+	if event.is_action_pressed("ui_left"):
+		slider.value -= slider.step
+	elif event.is_action_pressed("ui_right"):
+		slider.value += slider.step
+	else:
+		return
+
+	slider.accept_event()
 	
 func _return_to_title() -> void:
 	close()
