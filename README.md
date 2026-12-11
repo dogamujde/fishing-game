@@ -776,6 +776,8 @@ separately from the overall game volume.
 - **Accessibility and settings.** I extended Dhruv’s existing accessibility menu with controller labels and used it as the basis for the shared title and pause settings.
 - **Combat and tutorials.** I integrated my HUD and controller prompts with the team’s existing damage, dodge, and tutorial systems. The combat system reports hits to 
 the HUD, and the tutorial text uses the active input device to display the correct controls.
+- **Minimap.** I added a feature to the team’s existing minimap that temporarily hides a fishing spot’s marker when the player fails the encounter. The marker 
+reappears once the short cooldown ends. I also designed the lock icons for locked fishing areas.
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 
 ### Competency Claim(1): Interaction Design, Mastered
@@ -943,6 +945,37 @@ I implemented the UI changes, organized them into commits, and submitted the tit
 - [97ff09f](https://github.com/dogamujde/fishing-game/commit/97ff09f) — Added the title screen as a separate commit.
 - [PR #20](https://github.com/dogamujde/fishing-game/pull/20) — Integrated the title screen and hearts HUD from my feature branch.
 - [4c13098](https://github.com/dogamujde/fishing-game/commit/4c1309808ec18537e8b95f553497c07e75ef1818) — Grouped the pause menu and sound settings in a focused commit.
+
+____________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+### Competency Claim(5): Evaluation and Iteration, Mastered
+
+**Name:** Bryan Arredondo  
+**GitHub Username:** bryanarredondo  
+**Competency:** Evaluation and Iteration  
+**Relevant Game System(s):** Title screen, sound settings, and controller navigation
+
+#### Claim
+Claiming Mastered in Evaluation and Iteration for testing the title screen and sound settings with a controller, identifying where navigation stopped working, and 
+updating the menus so players can adjust audio and return to the title screen using the controller.
+
+#### Technical Approach
+I updated the sound settings so controller focus moves to a volume slider when the panel opens. This lets the player move between sliders and adjust their values 
+with the directional controls. I also made the controller’s B button close the settings panel and restored focus to the title menu so the player can immediately 
+navigate and select an option again.
+
+#### Development and Iteration
+On launch, Start Game was highlighted, and I could move between title menu options. After opening sound settings, I 
+could neither adjust the sliders nor back out with B. I also found that returning to the title screen left the controller unable to select menu options. Those 
+observations guided the changes to focus when entering and leaving settings. I used the full menu flow as the check for the fix: open sound settings, adjust a 
+slider, press B, then move to and select a title menu option.
+
+#### Your Contribution
+I identified the controller navigation issues by trying the menu flow in-game and updated how the title screen and sound settings handle focus and the B button.
+
+#### Supporting Evidence
+- [9daee3a](https://github.com/dogamujde/fishing-game/commit/9daee3a3bc7714513959ab45c59c029b7d796bd8) — Fixed controller navigation so players can adjust the 
+volume sliders, press B to close sound settings, and select an option on the title menu again.
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
 ____________________________________________________________________________________________________________________________________________________________________________________________________________________
